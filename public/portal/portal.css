@@ -912,9 +912,9 @@ section h2 {
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 8px 16px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+    padding: 6px 16px;
+    background: linear-gradient(135deg, #eef1ff 0%, #f3eef9 100%);
+    color: #334155;
     min-width: 280px;
 }
 
@@ -925,26 +925,58 @@ section h2 {
 .weather-day-date {
     font-size: 1.05em;
     font-weight: 700;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
     white-space: nowrap;
 }
 
 .weather-day-icon {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     font-size: 2.2em;
     line-height: 1;
+}
+
+.weather-day-condition-icon {
+    line-height: 1;
+}
+
+.spray-day-status-icon {
+    width: 81px;
+    height: 81px;
+    object-fit: contain;
+    flex-shrink: 0;
 }
 
 .weather-day-stats {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 4px;
+    gap: 0;
     font-size: 0.82em;
+    line-height: 1.15;
     opacity: 0.95;
 }
 
 .weather-day-stat {
     white-space: nowrap;
+    line-height: 1.15;
+}
+
+.weather-day-spray-label {
+    font-weight: 700;
+}
+
+.weather-day-spray-label--green {
+    color: #15803d;
+}
+
+.weather-day-spray-label--yellow {
+    color: #a16207;
+}
+
+.weather-day-spray-label--red {
+    color: #b91c1c;
 }
 
 .weather-hour-row {

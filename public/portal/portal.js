@@ -359,7 +359,28 @@ function renderDiseaseRiskPanels(forecast) {
   });
 }
 
-function renderWeatherWidget(hourly, days) {
+const SPRAY_STATUS_LABELS = {
+  GREEN: "散布推奨",
+  YELLOW: "注意",
+  RED: "非推奨",
+};
+
+const SPRAY_DAY_STATUS_LABELS = {
+  GREEN: "散布推奨",
+  YELLOW: "散布注意",
+  RED: "散布危険",
+};
+
+function sprayStatusIconHtml(status, className, labels = SPRAY_STATUS_LABELS) {
+  if (!status || !labels[status]) {
+    return "";
+  }
+  const file = status.toLowerCase();
+  const label = labels[status];
+  return `<img class="${className}" src="/portal/spray-status/${file}.png?v=20261127v216" alt="${label}" title="${label}" width="81" height="81" loading="lazy">`;
+}
+
+function renderWeatherWidget(hourly, days, sprayDayStatus = {}) {
   const area = document.getElementById("weather-area");
 
   if (hourly.length === 0) {
@@ -386,17 +407,31 @@ function renderWeatherWidget(hourly, days) {
     }
 
     const icon = WEATHER_ICONS[day.condition] || "☁️";
+    const daySprayStatus = sprayDayStatus[dateKey];
+    const sprayIcon = sprayStatusIconHtml(
+      daySprayStatus,
+      "spray-day-status-icon",
+      SPRAY_DAY_STATUS_LABELS
+    );
+    const sprayLabel = SPRAY_DAY_STATUS_LABELS[daySprayStatus] || "";
+    const sprayLabelHtml = sprayLabel
+      ? `<span class="weather-day-stat weather-day-spray-label weather-day-spray-label--${String(
+          daySprayStatus
+        ).toLowerCase()}">${sprayLabel}</span>`
+      : "";
 
     html += `<div class="weather-day-block">
       <div class="weather-day-summary">
         <div class="weather-day-main">
           <div class="weather-day-date">${formatDayTitle(dateKey, day.index)}</div>
-          <div class="weather-day-icon">${icon}</div>
+          <div class="weather-day-icon"><span class="weather-day-condition-icon">${icon}</span></div>
         </div>
         <div class="weather-day-stats">
           <span class="weather-day-stat">平均気温 ${day.avgTemp.toFixed(1)}°C</span>
           <span class="weather-day-stat">平均風速 ${day.avgWind.toFixed(1)}m/s</span>
+          ${sprayLabelHtml}
         </div>
+        ${sprayIcon}
       </div>
       <div class="weather-hour-row">`;
 
@@ -531,7 +566,11 @@ async function loadPortalData() {
       );
     }
 
-    renderWeatherWidget(data.weather.hourly, data.weather.days);
+    renderWeatherWidget(
+      data.weather.hourly,
+      data.weather.days,
+      data.sprayDayStatus || {}
+    );
     renderDiseaseRiskPanels({
       tomorrow: data.diseaseRisk.tomorrow,
       dayAfterTomorrow: data.diseaseRisk.dayAfterTomorrow,

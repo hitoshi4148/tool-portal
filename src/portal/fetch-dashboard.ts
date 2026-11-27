@@ -16,6 +16,7 @@ import {
   buildMonthlyAverageTemperatures,
   getLastCalendarYearJst,
 } from "../growth-potential/monthly-temperature";
+import { buildSprayDayStatuses, SprayStatus } from "../spray/day-status";
 import { fetchMet } from "../spray/met";
 import { judge } from "../spray/judge";
 import { extractHourlyWeather } from "../weather/hourly";
@@ -29,6 +30,7 @@ export interface PortalDashboardData {
     series: ReturnType<typeof buildGpSeriesList>;
   };
   sprayForecast: ReturnType<typeof judge>;
+  sprayDayStatus: Record<string, SprayStatus>;
   bentCarbonBalance: ReturnType<typeof computeBentCbiReport>;
 }
 
@@ -76,6 +78,8 @@ export async function fetchPortalDashboard(
     lastYear
   );
 
+  const sprayForecast = judge(metData.properties.timeseries);
+
   return {
     weather,
     diseaseRisk,
@@ -84,7 +88,8 @@ export async function fetchPortalDashboard(
       monthlyTemperatures,
       series: buildGpSeriesList(warmGrass, coolGrass, monthlyTemperatures),
     },
-    sprayForecast: judge(metData.properties.timeseries),
+    sprayForecast,
+    sprayDayStatus: buildSprayDayStatuses(sprayForecast),
     bentCarbonBalance: computeBentCbiReport(metData, nasaHourly),
   };
 }
