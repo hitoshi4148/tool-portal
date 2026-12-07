@@ -1,3 +1,4 @@
+import { CBI_HISTORY_FETCH_DAYS } from "../../../src/cbi/cbi-config";
 import { computeBentCbiReport } from "../../../src/cbi/prepare-cbi";
 import {
   addDaysToDateString,
@@ -22,7 +23,10 @@ export const onRequestGet: PagesFunction = async (context) => {
 
     const today = jstTodayString();
     const endDate = addDaysToDateString(today, -1);
-    const cbiHistoryStartDate = addDaysToDateString(today, -8);
+    const cbiHistoryStartDate = addDaysToDateString(
+      today,
+      -CBI_HISTORY_FETCH_DAYS
+    );
 
     const [metData, nasaHourly] = await Promise.all([
       fetchMet(lat, lon),

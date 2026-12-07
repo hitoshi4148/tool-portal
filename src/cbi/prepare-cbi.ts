@@ -16,7 +16,7 @@ import {
   DailyCbiResult,
   energyReserveLabel,
 } from "./cbi-calculator";
-import { CBI_VERSION } from "./cbi-config";
+import { CBI_HISTORY_DAYS, CBI_VERSION } from "./cbi-config";
 
 function formatTargetLabel(dateStr: string): string {
   const [, month, day] = dateStr.split("-").map(Number);
@@ -78,12 +78,17 @@ export function computeBentCbiReport(
 
   const history: DailyCbiResult[] = [];
 
-  for (let daysAgo = 1; daysAgo <= 7; daysAgo += 1) {
+  // Walk back from yesterday until we have enough valid days (NASA hourly lags).
+  for (let daysAgo = 1; history.length < CBI_HISTORY_DAYS; daysAgo += 1) {
     const targetDate = addDaysToDateString(today, -daysAgo);
     const nextDate = addDaysToDateString(targetDate, 1);
     const daily = computeDailyCbi(nasaHourlyHistory, targetDate, nextDate);
     if (daily) {
       history.push(daily);
+    }
+    // Safety: stop if history series in the payload is exhausted
+    if (daysAgo > 40) {
+      break;
     }
   }
 

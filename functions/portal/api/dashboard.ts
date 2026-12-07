@@ -6,11 +6,15 @@ const DASHBOARD_FETCH_TIMEOUT_MS = 45_000;
 const DASHBOARD_LOCK_TTL_SECONDS = 120;
 const CACHE_POLL_INTERVAL_MS = 500;
 const CACHE_POLL_MAX_ATTEMPTS = 60;
+/** Bump when dashboard payload semantics change so Cache API / browsers drop stale JSON. */
+const DASHBOARD_CACHE_VERSION = "20261207cbi2";
 
 const inFlightByUrl = new Map<string, Promise<Response>>();
 
 function dashboardCacheKey(request: Request): Request {
-  return new Request(request.url, { method: "GET" });
+  const url = new URL(request.url);
+  url.searchParams.set("_cv", DASHBOARD_CACHE_VERSION);
+  return new Request(url.toString(), { method: "GET" });
 }
 
 function dashboardLockKey(cacheKey: Request): Request {

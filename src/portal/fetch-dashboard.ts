@@ -1,3 +1,4 @@
+import { CBI_HISTORY_FETCH_DAYS } from "../cbi/cbi-config";
 import { computeBentCbiReport } from "../cbi/prepare-cbi";
 import {
   addDaysToDateString,
@@ -10,7 +11,11 @@ import {
   fetchNasaPowerHourly,
   filterDailyByDateRange,
 } from "../disease/nasa-power";
-import { computeDiseaseRiskForecast } from "../disease/prepare-data";
+import {
+  computeDiseaseRiskForecast,
+  DISEASE_DAILY_FETCH_DAYS,
+  DISEASE_HOURLY_FETCH_DAYS,
+} from "../disease/prepare-data";
 import { buildGpSeriesList } from "../growth-potential/gp-calculator";
 import {
   buildMonthlyAverageTemperatures,
@@ -43,8 +48,12 @@ export async function fetchPortalDashboard(
   const lastYear = getLastCalendarYearJst();
   const today = jstTodayString();
   const endDate = addDaysToDateString(today, -1);
-  const diseaseStartDate = addDaysToDateString(today, -7);
-  const cbiHistoryStartDate = addDaysToDateString(today, -8);
+  const diseaseStartDate = addDaysToDateString(today, -DISEASE_DAILY_FETCH_DAYS);
+  // Shared hourly window covers CBI energy + disease (NASA hourly lag).
+  const hourlyHistoryStartDate = addDaysToDateString(
+    today,
+    -Math.max(DISEASE_HOURLY_FETCH_DAYS, CBI_HISTORY_FETCH_DAYS)
+  );
 
   const [metData, nasaDailyAll, nasaHourly] = await Promise.all([
     fetchMet(latitude, longitude),
@@ -54,7 +63,7 @@ export async function fetchPortalDashboard(
       `${lastYear}-01-01`,
       endDate
     ),
-    fetchNasaPowerHourly(latitude, longitude, cbiHistoryStartDate, endDate),
+    fetchNasaPowerHourly(latitude, longitude, hourlyHistoryStartDate, endDate),
   ]);
 
   const weather = extractHourlyWeather(metData.properties.timeseries, 48);

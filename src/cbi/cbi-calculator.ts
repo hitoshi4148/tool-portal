@@ -87,9 +87,14 @@ function resolveLightFactor(
 ): number {
   const radiationValues = daytimeRows
     .map((row) => row.shortwaveRadiation)
-    .filter((value): value is number => value != null && !Number.isNaN(value));
+    .filter(
+      (value): value is number =>
+        value != null && Number.isFinite(value) && value >= 0
+    );
 
-  if (radiationValues.length > 0) {
+  // Only trust DLI when at least one daytime hour has real shortwave (>0).
+  // All-missing / all-zero (NASA fill stripped) → fall through to default L.
+  if (radiationValues.some((value) => value > 0)) {
     const dliMj = sumHourlyShortwaveToMj(radiationValues);
     return lightCorrectionFromDliMj(dliMj);
   }

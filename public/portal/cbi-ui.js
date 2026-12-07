@@ -1,10 +1,10 @@
 const CbiUI = (() => {
   const CBI_GP = { optimum: 20, variance: 10 };
   const CBI_RESPIRATION = { q10: 2, nightOptimum: 15 };
-  const CBI_STAR_THRESHOLDS = [2.0, 1.5, 1.0, 0.7, 0.4];
+  const CBI_STAR_THRESHOLDS = [1.3, 1.1, 0.9, 0.7, 0.5];
   const CBI_STAR_LABELS = ["非常に良好", "良好", "注意", "かなり危険", "危険"];
   const CBI_HISTORY_WEIGHTS = [0.3, 0.25, 0.2, 0.1, 0.07, 0.05, 0.03];
-  const CBI_ENERGY_RANGE = { highCbi: 2.0, lowCbi: 0.4, highPercent: 100, lowPercent: 20 };
+  const CBI_ENERGY_RANGE = { highCbi: 1.3, lowCbi: 0.5, highPercent: 100, lowPercent: 15 };
   const CBI_CONCEPT_URL =
     "https://www.turf-tools.jp/post/%E3%83%99%E3%83%B3%E3%83%88%E3%82%B0%E3%83%A9%E3%82%B9%E3%81%AE%E3%80%8C%E5%A4%9C%E3%81%AE%E6%9A%91%E3%81%95%E3%80%8D%E3%81%8C%E8%87%B4%E5%91%BD%E7%9A%84%E3%81%AA%E7%90%86%E7%94%B1%EF%BC%9Aq10%E5%89%87%E3%81%8B%E3%82%89%E8%AA%AD%E3%81%BF%E8%A7%A3%E3%81%8F%E7%82%AD%E7%B4%A0%E5%8F%8E%E6%94%AF%E3%81%AE%E7%A7%91%E5%AD%A6";
 
@@ -61,11 +61,26 @@ const CbiUI = (() => {
     return forecasts.find((entry) => entry.daysFromToday === daysFromToday) ?? null;
   }
 
+  function logicColorChip(hex) {
+    return `<span class="logic-color-chip" style="background:${hex}" aria-hidden="true"></span>`;
+  }
+
+  const CBI_STAR_COLORS = ["#10B981", "#34D399", "#FBBF24", "#F97316", "#EF4444"];
+  const CBI_STAR_COLOR_NAMES = ["濃緑", "緑", "黄", "橙", "赤"];
+
   function buildStarThresholdListHtml() {
     return CBI_STAR_THRESHOLDS.map((threshold, index) => {
       const stars = 5 - index;
-      return `<div>CBI ≥ ${threshold.toFixed(1)} → ${stars}つ星（${CBI_STAR_LABELS[index]}）</div>`;
+      return `<div>CBI ≥ ${threshold.toFixed(1)} → ${stars}つ星（${CBI_STAR_LABELS[index]}・${logicColorChip(CBI_STAR_COLORS[index])}${CBI_STAR_COLOR_NAMES[index]}）</div>`;
     }).join("");
+  }
+
+  function energyColorMeta(percent) {
+    if (percent >= 80) return { hex: "#10B981", name: "濃緑", label: "非常に元気" };
+    if (percent >= 60) return { hex: "#34D399", name: "緑", label: "良好" };
+    if (percent >= 40) return { hex: "#FBBF24", name: "黄", label: "注意" };
+    if (percent >= 20) return { hex: "#F97316", name: "橙", label: "かなり弱っている" };
+    return { hex: "#EF4444", name: "赤", label: "危険" };
   }
 
   function buildForecastDayCalcHtml(forecast, dayLabel) {
@@ -95,7 +110,7 @@ const CbiUI = (() => {
         <div class="disease-logic-calc-gap"><strong>3. 炭素収支指数 CBI</strong></div>
         <div>CBI = P / RLI = ${p} / ${rli} = <strong>${cbi}</strong></div>
         <div class="disease-logic-calc-gap"><strong>4. 判定</strong></div>
-        <div>${renderStarRating(forecast.stars)} ${forecast.starLabel}（${forecast.stars}つ星）</div>
+        <div>${renderStarRating(forecast.stars)} ${forecast.starLabel}（${forecast.stars}つ星・${logicColorChip(CBI_STAR_COLORS[5 - forecast.stars] ?? "#EF4444")}${CBI_STAR_COLOR_NAMES[5 - forecast.stars] ?? "赤"}）</div>
       </div>
     </section>`;
   }
@@ -105,11 +120,11 @@ const CbiUI = (() => {
     const dayAfter = getForecastByDay(report.forecasts, 2);
 
     return `<article class="disease-logic-content">
-      <p class="disease-logic-subtitle">Bent Carbon Balance Index (CBI)</p>
-      <p class="disease-logic-description">MET Norway 96時間予報から、翌日・明後日の昼夜別気温と日射（または雲量）を用いて炭素収支を推定します。</p>
+      <p class="disease-logic-subtitle">Bent Carbon Balance Index (CBI) v${report.version ?? 2}</p>
+      <p class="disease-logic-description">MET Norway 96時間予報から、翌日・明後日の昼夜別気温と日射（または雲量）を用いて炭素収支を推定します。評価時刻は日本時間（JST）です。</p>
       <div class="disease-logic-formula">CBI = P / RLI</div>
       <section class="disease-logic-section">
-        <h3>評価時間帯</h3>
+        <h3>評価時間帯（JST）</h3>
         <ul class="disease-logic-list">
           <li>昼間（光合成）: 6:00–18:00 の気温・日射</li>
           <li>夜間（呼吸）: 18:00–翌6:00 の気温</li>
@@ -121,10 +136,11 @@ const CbiUI = (() => {
         <div class="disease-logic-calc-block">
           <div>日射あり: L = clamp(0.5 + 0.5 × DLI / 20, 0.5, 1.0)</div>
           <div>雲量のみ: L = clamp(1 − 0.5 × 雲量, 0.5, 1.0)</div>
+          <div>日射・雲量とも欠損: L = 0.85（既定値）</div>
         </div>
       </section>
       <section class="disease-logic-section">
-        <h3>星評価の閾値</h3>
+        <h3>星評価の閾値（再キャリブ後）</h3>
         <div class="disease-logic-calc-block">${buildStarThresholdListHtml()}</div>
       </section>
       ${buildForecastDayCalcHtml(tomorrow, "明日")}
@@ -158,11 +174,21 @@ const CbiUI = (() => {
     const weightedCbi = energy.weightedCbi.toFixed(3);
     const { highCbi, lowCbi, highPercent, lowPercent } = CBI_ENERGY_RANGE;
     const ratio = ((energy.weightedCbi - lowCbi) / (highCbi - lowCbi)).toFixed(3);
+    const colorMeta = energyColorMeta(energy.percent);
 
     return `<article class="disease-logic-content">
       <p class="disease-logic-subtitle">Bent Energy Reserve</p>
-      <p class="disease-logic-description">NASA POWER の過去7日間の実績気象から日次 CBI を算出し、直近ほど重みを大きくした加重平均から体力指数（%）を求めます。</p>
+      <p class="disease-logic-description">NASA POWER の時間別実績（UTC取得→日本時間へ換算）から日次 CBI を最大7日分算出し、直近ほど重みを大きくした加重平均から体力指数（%）を求めます。欠損値（-999）は除外し、直近が欠けている場合は有効日がそろうまで遡ります。</p>
       <div class="disease-logic-formula">体力指数 = clamp(${lowPercent} + (CBI<sub>加重</sub> − ${lowCbi}) / (${highCbi} − ${lowCbi}) × ${highPercent - lowPercent}, 0, 100)</div>
+      <section class="disease-logic-section">
+        <h3>データと光補正</h3>
+        <ul class="disease-logic-list">
+          <li>評価時間帯は炭素収支予測と同じ（JST 昼 6–18 / 夜 18–翌6）</li>
+          <li>日射が欠損のときは L = 0.85（既定値）。ゼロ日射扱いにしません</li>
+          <li>%換算レンジ: CBI ${lowCbi} → ${lowPercent}% 〜 CBI ${highCbi} → ${highPercent}%</li>
+          <li>セル色: 80%以上${logicColorChip("#10B981")}濃緑（非常に元気）、60–79%${logicColorChip("#34D399")}緑（良好）、40–59%${logicColorChip("#FBBF24")}黄（注意）、20–39%${logicColorChip("#F97316")}橙（かなり弱っている）、20%未満${logicColorChip("#EF4444")}赤（危険）</li>
+        </ul>
+      </section>
       <section class="disease-logic-section">
         <h3>日次 CBI の重み（新しい順）</h3>
         <div class="disease-logic-calc-block">
@@ -171,7 +197,7 @@ const CbiUI = (() => {
         </div>
       </section>
       <section class="disease-logic-section disease-logic-calculation">
-        <h3>過去7日の計算内訳</h3>
+        <h3>有効履歴の計算内訳（最大7日）</h3>
         <table class="cbi-logic-table">
           <thead>
             <tr><th>日付</th><th>CBI</th><th>重み</th><th>寄与</th></tr>
@@ -182,9 +208,10 @@ const CbiUI = (() => {
       <section class="disease-logic-section disease-logic-calculation">
         <h3>今回の計算結果</h3>
         <div class="disease-logic-calc-block">
+          <div>有効日数 = <strong>${history.length}</strong> 日</div>
           <div>CBI<sub>加重</sub> = <strong>${weightedCbi}</strong></div>
           <div class="disease-logic-calc-gap">比率 = (${weightedCbi} − ${lowCbi}) / (${highCbi} − ${lowCbi}) = ${ratio}</div>
-          <div>体力指数 = ${lowPercent} + ${ratio} × ${highPercent - lowPercent} = <strong>${energy.percent}%</strong>（${energy.label}）</div>
+          <div>体力指数 = ${lowPercent} + ${ratio} × ${highPercent - lowPercent} = <strong>${energy.percent}%</strong>（${energy.label}・${logicColorChip(colorMeta.hex)}${colorMeta.name}）</div>
         </div>
       </section>
       <p class="disease-logic-note">※ 日次 CBI の算出式は炭素収支予測と同じ（P / RLI）</p>

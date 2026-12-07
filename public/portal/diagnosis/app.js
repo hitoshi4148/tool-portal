@@ -209,7 +209,7 @@ function renderResults(predictedClass, confidence, topK, previewCanvas) {
           <p class="diag-confidence">信頼度 <strong>${confidenceText}</strong></p>
           <h4>症状</h4>
           <p>${escapeHtml(info.symptom ?? "")}</p>
-          <h4>管理方法</h4>
+          <h4>防除のポイント</h4>
           <p>${escapeHtml(info.management ?? "")}</p>
           <h4>推奨薬剤系統</h4>
           <p>${escapeHtml(info.fungicide ?? "")}</p>

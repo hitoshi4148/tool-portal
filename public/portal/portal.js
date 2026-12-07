@@ -2,6 +2,8 @@ const COOKIE_NAME = "portalSettings";
 const SPRAY_CACHE_KEY = "portalSprayForecastCache";
 const SPRAY_CACHE_TTL_MS = 60 * 60 * 1000;
 const DASHBOARD_API = "/portal/api/dashboard";
+/** Keep in sync with functions/portal/api/dashboard.ts DASHBOARD_CACHE_VERSION */
+const DASHBOARD_CACHE_VERSION = "20261207cbi2";
 const CBI_API = "/portal/api/cbi";
 const GDD_API = "/portal/api/gdd";
 const GEOCODE_API = "/portal/api/geocode";
@@ -553,12 +555,15 @@ async function loadPortalData() {
     lon: settings.lon,
     warmGrass: settings.warmGrass,
     coolGrass: settings.coolGrass,
+    _cv: DASHBOARD_CACHE_VERSION,
   });
 
   const gddPromise = refreshAllGdd(settings);
 
   try {
-    const data = await fetchApiJson(`${DASHBOARD_API}?${params.toString()}`);
+    const data = await fetchApiJson(`${DASHBOARD_API}?${params.toString()}`, {
+      cache: "no-store",
+    });
 
     if (!data.success) {
       throw new Error(
@@ -2064,6 +2069,92 @@ function initAdvisorVoice() {
   window.stopAdvisorVoice = window.VoiceInput.stopAll;
 }
 
+const SOURCE_IDLE_LONG =
+  "利用権限のある PDF / CSV だけを指定してください。抽出結果は同じフォルダに OCR_元ファイル名.md として保存し、次回はそれを使います。ほかの利用者には使われません。";
+const SOURCE_IDLE_SHORT = "PDF / CSV をAIの回答に使えます";
+const SOURCE_PICK_IDLE_LABEL = "AIに読ませる資料…";
+const SOURCE_PICK_ACTIVE_LABEL = "資料を変更";
+
+function isSourceIdleStatusText(text) {
+  const value = String(text || "").trim();
+  return (
+    value === SOURCE_IDLE_LONG ||
+    value.includes("OCR_元ファイル名") ||
+    value === SOURCE_IDLE_SHORT
+  );
+}
+
+function syncSourceFolderUi() {
+  const pick = document.getElementById("source-pick");
+  const status = document.getElementById("source-status");
+  const clearBtn = document.getElementById("source-clear");
+  if (!pick || !status) {
+    return;
+  }
+
+  const hasFolder = Boolean(clearBtn && !clearBtn.classList.contains("hidden"));
+  if (!pick.disabled) {
+    pick.textContent = hasFolder ? SOURCE_PICK_ACTIVE_LABEL : SOURCE_PICK_IDLE_LABEL;
+  }
+
+  if (!hasFolder && isSourceIdleStatusText(status.textContent)) {
+    status.textContent = SOURCE_IDLE_SHORT;
+  }
+}
+
+function initSourceFolderUi() {
+  const pick = document.getElementById("source-pick");
+  const status = document.getElementById("source-status");
+  const clearBtn = document.getElementById("source-clear");
+  const infoAnchor = document.querySelector(".source-info-anchor");
+  const infoBtn = infoAnchor?.querySelector(".source-info-btn");
+
+  if (!pick || !status) {
+    return;
+  }
+
+  syncSourceFolderUi();
+
+  const observer = new MutationObserver(() => {
+    syncSourceFolderUi();
+  });
+  observer.observe(status, {
+    characterData: true,
+    childList: true,
+    subtree: true,
+  });
+  if (clearBtn) {
+    observer.observe(clearBtn, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+  }
+  observer.observe(pick, {
+    attributes: true,
+    attributeFilter: ["disabled"],
+  });
+
+  if (infoBtn && infoAnchor) {
+    infoBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const open = infoAnchor.classList.toggle("is-open");
+      infoBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.addEventListener("click", (event) => {
+      if (!infoAnchor.contains(event.target)) {
+        infoAnchor.classList.remove("is-open");
+        infoBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        infoAnchor.classList.remove("is-open");
+        infoBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+}
+
 function initAdvisorChat() {
   const sendButton = document.getElementById("ai-advisor-send");
   const input = document.getElementById("ai-advisor-input");
@@ -2077,6 +2168,7 @@ function initAdvisorChat() {
   if (window.SourceLibrary && typeof window.SourceLibrary.bindBar === "function") {
     window.SourceLibrary.bindBar();
   }
+  initSourceFolderUi();
   sendButton.addEventListener("click", sendAdvisorMessage);
   input.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey) {

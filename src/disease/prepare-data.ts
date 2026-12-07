@@ -20,6 +20,14 @@ export interface MultiDayDiseaseRiskForecast {
   dayAfterTomorrow: DiseaseRiskResult;
 }
 
+/**
+ * NASA daily often lags several days with -999 fills.
+ * Pull enough calendar days so Dollar Spot (5) / Pythium (7) /
+ * Anthracnose & Large Patch (~10) can still find valid history.
+ */
+export const DISEASE_DAILY_FETCH_DAYS = 18;
+export const DISEASE_HOURLY_FETCH_DAYS = 18;
+
 function average(values: number[]): number {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
@@ -140,11 +148,12 @@ export async function fetchDiseaseRiskForecast(
 ): Promise<MultiDayDiseaseRiskForecast> {
   const today = jstTodayString();
   const endDate = addDaysToDateString(today, -1);
-  const startDate = addDaysToDateString(today, -7);
+  const dailyStartDate = addDaysToDateString(today, -DISEASE_DAILY_FETCH_DAYS);
+  const hourlyStartDate = addDaysToDateString(today, -DISEASE_HOURLY_FETCH_DAYS);
 
   const [nasaDaily, nasaHourly, forecastHourly] = await Promise.all([
-    fetchNasaPowerDaily(latitude, longitude, startDate, endDate),
-    fetchNasaPowerHourly(latitude, longitude, startDate, endDate),
+    fetchNasaPowerDaily(latitude, longitude, dailyStartDate, endDate),
+    fetchNasaPowerHourly(latitude, longitude, hourlyStartDate, endDate),
     fetchMetNorwayFromToday(latitude, longitude, 72),
   ]);
 

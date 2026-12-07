@@ -1,3 +1,5 @@
+import { fetchJsonWithRetry } from "../shared/fetch-json-with-retry";
+
 export interface DailyWeatherRecord {
   date: string;
   temperature_avg: number | null;
@@ -16,8 +18,21 @@ export interface HourlyWeatherRecord {
   cloudAreaFraction?: number | null;
 }
 
+/** NASA POWER fill / missing sentinel (commonly -999). */
+export function isNasaMissingValue(value: number | null | undefined): boolean {
+  return value == null || !Number.isFinite(value) || value <= -900;
+}
+
 function formatDateForNasa(date: string): string {
   return date.replace(/-/g, "");
+}
+
+function nasaNumber(value: number | undefined): number | null {
+  if (value === null || value === undefined) {
+    return null;
+  }
+  const numeric = Number(value);
+  return isNasaMissingValue(numeric) ? null : numeric;
 }
 
 function normalizeDaily(rawData: {
@@ -39,20 +54,22 @@ function normalizeDaily(rawData: {
       const year = dateKey.substring(0, 4);
       const month = dateKey.substring(4, 6);
       const day = dateKey.substring(6, 8);
-      const toNumber = (value: number | undefined) =>
-        value !== null && value !== undefined ? Number(value) : null;
 
       return {
         date: `${year}-${month}-${day}`,
-        temperature_avg: toNumber(t2m[dateKey]),
-        humidity_avg: toNumber(rh2m[dateKey]),
-        temperature_max: toNumber(t2mMax[dateKey]),
-        temperature_min: toNumber(t2mMin[dateKey]),
+        temperature_avg: nasaNumber(t2m[dateKey]),
+        humidity_avg: nasaNumber(rh2m[dateKey]),
+        temperature_max: nasaNumber(t2mMax[dateKey]),
+        temperature_min: nasaNumber(t2mMin[dateKey]),
       };
     });
 }
 
-function normalizeHourly(rawData: {
+/**
+ * NASA POWER hourly defaults to LST. We request UTC explicitly, then convert to JST.
+ * Treating LST as UTC and adding +9h inverted day/night for Japan and broke CBI / disease history.
+ */
+function normalizeHourlyUtcToJst(rawData: {
   properties?: { parameter?: Record<string, Record<string, number>> };
 }): HourlyWeatherRecord[] {
   const parameter = rawData.properties?.parameter;
@@ -77,14 +94,12 @@ function normalizeHourly(rawData: {
       const jstMonth = String(jstDate.getUTCMonth() + 1).padStart(2, "0");
       const jstDay = String(jstDate.getUTCDate()).padStart(2, "0");
       const jstHour = String(jstDate.getUTCHours()).padStart(2, "0");
-      const toNumber = (value: number | undefined) =>
-        value !== null && value !== undefined ? Number(value) : null;
 
       return {
         datetime: `${jstYear}-${jstMonth}-${jstDay}T${jstHour}:00:00+09:00`,
-        temperature: toNumber(t2m[timestamp]),
-        humidity: toNumber(rh2m[timestamp]),
-        shortwaveRadiation: toNumber(sw[timestamp]),
+        temperature: nasaNumber(t2m[timestamp]),
+        humidity: nasaNumber(rh2m[timestamp]),
+        shortwaveRadiation: nasaNumber(sw[timestamp]),
       };
     });
 }
@@ -96,8 +111,6 @@ export function filterDailyByDateRange(
 ): DailyWeatherRecord[] {
   return daily.filter((row) => row.date >= startDate && row.date <= endDate);
 }
-
-import { fetchJsonWithRetry } from "../shared/fetch-json-with-retry";
 
 async function fetchRaw(url: string) {
   const data = await fetchJsonWithRetry<{
@@ -149,10 +162,11 @@ export async function fetchNasaPowerHourly(
     start: formatDateForNasa(startDate),
     end: formatDateForNasa(endDate),
     format: "JSON",
+    "time-standard": "UTC",
   });
 
   const data = await fetchRaw(
     `https://power.larc.nasa.gov/api/temporal/hourly/point?${params.toString()}`
   );
-  return normalizeHourly(data);
+  return normalizeHourlyUtcToJst(data);
 }
