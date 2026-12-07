@@ -2134,20 +2134,27 @@ function initSourceFolderUi() {
     attributeFilter: ["disabled"],
   });
 
-  // Native folder picker blur/focus: if cancel left the button disabled, unlock it.
+  // Native folder picker can leave a stuck interaction layer after cancel.
   const unlockStalePicker = () => {
-    if (!pick.disabled) return;
+    document.body.style.pointerEvents = "";
+    if (pick.dataset.picking === "1") {
+      // Picker flow still running; only clear body traps.
+      return;
+    }
+    if (pick.disabled) {
+      pick.disabled = false;
+    }
     const text = String(status.textContent || "");
-    if (!text.includes("選択してください")) return;
-    pick.disabled = false;
-    syncSourceFolderUi();
+    if (text.includes("選択してください")) {
+      syncSourceFolderUi();
+    }
   };
   window.addEventListener("focus", () => {
-    window.setTimeout(unlockStalePicker, 0);
+    window.setTimeout(unlockStalePicker, 50);
   });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
-      window.setTimeout(unlockStalePicker, 0);
+      window.setTimeout(unlockStalePicker, 50);
     }
   });
 
