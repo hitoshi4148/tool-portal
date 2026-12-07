@@ -2084,21 +2084,33 @@ function isSourceIdleStatusText(text) {
   );
 }
 
+let sourceFolderUiSyncing = false;
+
 function syncSourceFolderUi() {
   const pick = document.getElementById("source-pick");
   const status = document.getElementById("source-status");
   const clearBtn = document.getElementById("source-clear");
-  if (!pick || !status) {
+  if (!pick || !status || sourceFolderUiSyncing) {
     return;
   }
 
-  const hasFolder = Boolean(clearBtn && !clearBtn.classList.contains("hidden"));
-  if (!pick.disabled) {
-    pick.textContent = hasFolder ? SOURCE_PICK_ACTIVE_LABEL : SOURCE_PICK_IDLE_LABEL;
-  }
+  sourceFolderUiSyncing = true;
+  try {
+    const hasFolder = Boolean(clearBtn && !clearBtn.classList.contains("hidden"));
+    if (!pick.disabled) {
+      const nextLabel = hasFolder ? SOURCE_PICK_ACTIVE_LABEL : SOURCE_PICK_IDLE_LABEL;
+      if (pick.textContent !== nextLabel) {
+        pick.textContent = nextLabel;
+      }
+    }
 
-  if (!hasFolder && isSourceIdleStatusText(status.textContent)) {
-    status.textContent = SOURCE_IDLE_SHORT;
+    // Only rewrite when the long idle copy from sources.js appears.
+    // Rewriting the same textContent retriggers MutationObserver and freezes the page.
+    if (!hasFolder && isSourceIdleStatusText(status.textContent) && status.textContent !== SOURCE_IDLE_SHORT) {
+      status.textContent = SOURCE_IDLE_SHORT;
+    }
+  } finally {
+    sourceFolderUiSyncing = false;
   }
 }
 
@@ -2116,6 +2128,7 @@ function initSourceFolderUi() {
   syncSourceFolderUi();
 
   const observer = new MutationObserver(() => {
+    if (sourceFolderUiSyncing) return;
     syncSourceFolderUi();
   });
   observer.observe(status, {
@@ -2132,30 +2145,6 @@ function initSourceFolderUi() {
   observer.observe(pick, {
     attributes: true,
     attributeFilter: ["disabled"],
-  });
-
-  // Native folder picker can leave a stuck interaction layer after cancel.
-  const unlockStalePicker = () => {
-    document.body.style.pointerEvents = "";
-    if (pick.dataset.picking === "1") {
-      // Picker flow still running; only clear body traps.
-      return;
-    }
-    if (pick.disabled) {
-      pick.disabled = false;
-    }
-    const text = String(status.textContent || "");
-    if (text.includes("選択してください")) {
-      syncSourceFolderUi();
-    }
-  };
-  window.addEventListener("focus", () => {
-    window.setTimeout(unlockStalePicker, 50);
-  });
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") {
-      window.setTimeout(unlockStalePicker, 50);
-    }
   });
 
   if (infoBtn && infoAnchor) {
