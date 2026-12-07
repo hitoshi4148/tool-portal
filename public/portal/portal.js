@@ -2070,7 +2070,7 @@ function initAdvisorVoice() {
 }
 
 const SOURCE_IDLE_LONG =
-  "利用権限のある PDF / CSV / TXT / MD だけを指定してください。抽出結果は同じフォルダに OCR_元ファイル名.md として保存し、次回はそれを使います。ほかの利用者には使われません。";
+  "利用権限のある PDF / CSV / TXT / MD ファイルだけを指定してください。抽出結果は同じフォルダに OCR_元ファイル名.md として保存し、次回はそれを使います。ほかの利用者には使われません。";
 const SOURCE_IDLE_SHORT = "PDF / CSV / TXT / MD をAIの回答に使えます";
 const SOURCE_PICK_IDLE_LABEL = "AIに読ませる資料…";
 const SOURCE_PICK_ACTIVE_LABEL = "資料を変更";
@@ -2080,7 +2080,8 @@ function isSourceIdleStatusText(text) {
   return (
     value === SOURCE_IDLE_LONG ||
     value.includes("OCR_元ファイル名") ||
-    value === SOURCE_IDLE_SHORT
+    value === SOURCE_IDLE_SHORT ||
+    value === "PDF / CSV をAIの回答に使えます"
   );
 }
 
