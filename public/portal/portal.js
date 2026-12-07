@@ -2134,6 +2134,23 @@ function initSourceFolderUi() {
     attributeFilter: ["disabled"],
   });
 
+  // Native folder picker blur/focus: if cancel left the button disabled, unlock it.
+  const unlockStalePicker = () => {
+    if (!pick.disabled) return;
+    const text = String(status.textContent || "");
+    if (!text.includes("選択してください")) return;
+    pick.disabled = false;
+    syncSourceFolderUi();
+  };
+  window.addEventListener("focus", () => {
+    window.setTimeout(unlockStalePicker, 0);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      window.setTimeout(unlockStalePicker, 0);
+    }
+  });
+
   if (infoBtn && infoAnchor) {
     infoBtn.addEventListener("click", (event) => {
       event.stopPropagation();
