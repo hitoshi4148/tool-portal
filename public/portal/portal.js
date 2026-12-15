@@ -379,7 +379,11 @@ function sprayStatusIconHtml(status, className, labels = SPRAY_STATUS_LABELS) {
   }
   const file = status.toLowerCase();
   const label = labels[status];
-  return `<img class="${className}" src="/portal/spray-status/${file}.png?v=20261127v216" alt="${label}" title="${label}" width="81" height="81" loading="lazy">`;
+  const ground =
+    file === "red"
+      ? '<span class="spray-status-ground" aria-hidden="true"></span>'
+      : "";
+  return `<span class="spray-status-stage spray-status-stage--${file}"><img class="${className}" src="/portal/spray-status/${file}.png?v=20261127v216" alt="${label}" title="${label}" width="81" height="81" loading="lazy">${ground}</span>`;
 }
 
 function renderWeatherWidget(hourly, days, sprayDayStatus = {}) {

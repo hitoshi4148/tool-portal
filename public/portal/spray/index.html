@@ -18,6 +18,7 @@
     <link rel="icon" type="image/png" href="/portal/grow-and-progress-logo.png?v=2">
     <link rel="stylesheet" href="../portal.css?v=20250902v133">
     <link rel="stylesheet" href="style.css?v=20261127v218">
+    <link rel="stylesheet" href="/portal/spray-status/animation.css?v=20261215v1">
 </head>
 <body>
     <div class="container">
@@ -76,17 +77,24 @@
             <div class="legend-items">
                 <div class="legend-item">
                     <span class="status-badge green">GREEN</span>
-                    <img class="spray-status-icon spray-status-icon--legend" src="/portal/spray-status/green.png?v=20261127v218" alt="散布推奨" width="40" height="40">
+                    <span class="spray-status-stage spray-status-stage--green spray-status-stage--legend">
+                        <img class="spray-status-icon spray-status-icon--legend" src="/portal/spray-status/green.png?v=20261127v218" alt="散布推奨" width="40" height="40">
+                    </span>
                     <span>散布推奨 - 条件良好</span>
                 </div>
                 <div class="legend-item">
                     <span class="status-badge yellow">YELLOW</span>
-                    <img class="spray-status-icon spray-status-icon--legend" src="/portal/spray-status/yellow.png?v=20261127v218" alt="散布注意" width="40" height="40">
+                    <span class="spray-status-stage spray-status-stage--yellow spray-status-stage--legend">
+                        <img class="spray-status-icon spray-status-icon--legend" src="/portal/spray-status/yellow.png?v=20261127v218" alt="散布注意" width="40" height="40">
+                    </span>
                     <span>散布注意 - 条件に注意が必要</span>
                 </div>
                 <div class="legend-item">
                     <span class="status-badge red">RED</span>
-                    <img class="spray-status-icon spray-status-icon--legend" src="/portal/spray-status/red.png?v=20261127v218" alt="散布危険" width="40" height="40">
+                    <span class="spray-status-stage spray-status-stage--red spray-status-stage--legend">
+                        <img class="spray-status-icon spray-status-icon--legend" src="/portal/spray-status/red.png?v=20261127v218" alt="散布危険" width="40" height="40">
+                        <span class="spray-status-ground" aria-hidden="true"></span>
+                    </span>
                     <span>散布危険 - 散布を避ける</span>
                 </div>
             </div>
@@ -113,7 +121,7 @@
                     <span class="footer-gp-name">グロウアンドプログレス</span>
                 </a>
             </p>
-            <p class="spray-version">Version 1.1.4 ｜ 2026.11</p>
+            <p class="spray-version">Version 1.1.5 ｜ 2026.12</p>
         </footer>
     </div>
 
@@ -436,12 +444,18 @@
                             red: "散布危険",
                         };
                         const sprayStatusLabel = sprayStatusLabels[statusClass] || result.status;
+                        const sprayGround = statusClass === "red"
+                            ? '<span class="spray-status-ground" aria-hidden="true"></span>'
+                            : "";
                         let cellContent = `
                             <div class="cell-content status-${statusClass} ${!isSprayTime ? 'not-spray-time-content' : ''}">
                                 ${!isSprayTime ? '<div class="spray-time-label">散布時間帯外</div>' : ''}
                                 <div class="cell-weather-icon">
                                     <span class="weather-icon">${weatherIcon}</span>
-                                    <img class="spray-status-icon" src="/portal/spray-status/${statusClass}.png?v=20261127v218" alt="${sprayStatusLabel}" title="${sprayStatusLabel}" width="81" height="81" loading="lazy">
+                                    <span class="spray-status-stage spray-status-stage--${statusClass}">
+                                        <img class="spray-status-icon" src="/portal/spray-status/${statusClass}.png?v=20261127v218" alt="${sprayStatusLabel}" title="${sprayStatusLabel}" width="81" height="81" loading="lazy">
+                                        ${sprayGround}
+                                    </span>
                                     <div class="cell-weather-text">
                                         <span class="weather-condition">${result.condition}</span>
                                         <span class="cell-spray-label cell-spray-label--${statusClass}">${sprayStatusLabel}</span>
