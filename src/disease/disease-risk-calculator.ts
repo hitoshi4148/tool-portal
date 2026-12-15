@@ -135,6 +135,37 @@ function extractHour(datetime) {
   return parseInt(hourPart, 10) || 0;
 }
 
+function isBrownPatchNightHour(hour: number): boolean {
+  return hour >= BROWN_PATCH.NIGHT_START_HOUR || hour < BROWN_PATCH.NIGHT_END_HOUR;
+}
+
+function consecutiveNightHours(startHour: number, durationHours: number): number {
+  let nightHours = 0;
+  for (let offset = 0; offset < durationHours; offset++) {
+    const hour = (startHour + offset) % 24;
+    if (!isBrownPatchNightHour(hour)) {
+      break;
+    }
+    nightHours++;
+  }
+  return nightHours;
+}
+
+function brownPatchSpanHours(sorted: HourlyWeatherRecord[], index: number): number {
+  const current = new Date(sorted[index].datetime).getTime();
+  const neighbor =
+    index + 1 < sorted.length
+      ? new Date(sorted[index + 1].datetime).getTime()
+      : index > 0
+        ? current + (current - new Date(sorted[index - 1].datetime).getTime())
+        : current + 60 * 60 * 1000;
+  const gapHours = Math.round((neighbor - current) / (60 * 60 * 1000));
+  if (gapHours >= 5 && gapHours <= 7) {
+    return gapHours;
+  }
+  return 1;
+}
+
 /**
  * 日付文字列を比較
  * @param {string} date1 - YYYY-MM-DD形式
@@ -233,23 +264,26 @@ export function calculateBrownPatchRisk(hourlyData: HourlyWeatherRecord[]) {
   
   if (validData.length === 0) return null;
   
-  // 夜間の条件該当時間数をカウント
+  // 夜間の条件該当時間数をカウント。
+  // 1時間ごとの点は今までどおり1時間。METの6時間間隔だけ、その点が代表する夜間時間を数える。
   let nightTimeCount = 0;
   let totalNightHours = 0;
-  
-  for (const entry of validData) {
+  const sorted = [...validData].sort(
+    (a, b) => new Date(a.datetime).getTime() - new Date(b.datetime).getTime()
+  );
+
+  for (let index = 0; index < sorted.length; index++) {
+    const entry = sorted[index];
     const hour = extractHour(entry.datetime);
-    
-    // 夜間（20:00〜翌6:00）の判定
-    const isNightTime = hour >= BROWN_PATCH.NIGHT_START_HOUR || hour < BROWN_PATCH.NIGHT_END_HOUR;
-    
-    if (isNightTime) {
-      totalNightHours++;
-      
-      // 気温20℃以上かつ湿度90%以上の条件
-      if (entry.temperature >= BROWN_PATCH.TEMP_MIN && entry.humidity >= BROWN_PATCH.HUMIDITY_MIN) {
-        nightTimeCount++;
-      }
+    if (!isBrownPatchNightHour(hour)) {
+      continue;
+    }
+
+    const nightHours = consecutiveNightHours(hour, brownPatchSpanHours(sorted, index));
+    totalNightHours += nightHours;
+
+    if (entry.temperature >= BROWN_PATCH.TEMP_MIN && entry.humidity >= BROWN_PATCH.HUMIDITY_MIN) {
+      nightTimeCount += nightHours;
     }
   }
   

@@ -1,18 +1,18 @@
 const FacilitySettings = (() => {
+  const SEARCH_LIMIT = 8;
   let rows = [];
-  let tree = {};
   let facilityItems = [];
   let modal = null;
   let onUpdated = null;
+  let onCommitted = null;
 
-  let region1 = "";
-  let region2 = "";
-  let courseKey = "";
   let facilityName = "";
   let latitude = "";
   let longitude = "";
   let showManualInput = false;
   let errorMessage = "";
+  let searchQuery = "";
+  let searchHits = [];
 
   function escapeHtml(text) {
     return String(text)
@@ -29,38 +29,67 @@ const FacilitySettings = (() => {
     if (onUpdated) onUpdated();
   }
 
-  function renderSelectOptions(options, selected, placeholder) {
-    let html = `<option value="">${placeholder}</option>`;
-    options.forEach((value) => {
-      html += `<option value="${escapeHtml(value)}"${value === selected ? " selected" : ""}>${escapeHtml(value)}</option>`;
-    });
-    return html;
-  }
-
-  function renderCourseOptions() {
-    const courses = tree[region1]?.[region2] || [];
-    let html = '<option value="">選択してください</option>';
-    courses.forEach((row) => {
-      html += `<option value="${escapeHtml(row.rowKey)}"${row.rowKey === courseKey ? " selected" : ""}>${escapeHtml(row.name)}</option>`;
-    });
-    return html;
+  function commitAndClose() {
+    notifyParent();
+    if (onCommitted) onCommitted();
   }
 
   function renderFacilityList() {
     const displayItems = Facilities.getDisplayFacilityItems();
     if (displayItems.length === 0) {
-      return '<p class="settings-muted">施設が登録されていません。</p>';
+      return '<p class="facility-muted">施設が登録されていません。</p>';
     }
     return `<ul class="settings-facility-list">${displayItems
       .map(
         (item) => `<li class="settings-facility-item">
-        <span><strong>${escapeHtml(item.name)}</strong>
-          <span class="settings-muted"> (${item.fromPortalSettings ? "ポータル設定" : item.source === "csv" ? "リスト" : "手動"}) ${Number(item.latitude).toFixed(4)}, ${Number(item.longitude).toFixed(4)}</span>
-        </span>
+        <span>${escapeHtml(item.name)}</span>
         ${item.fromPortalSettings ? "" : `<button type="button" class="settings-remove-btn" data-remove-id="${escapeHtml(item.id)}">削除</button>`}
       </li>`
       )
       .join("")}</ul>`;
+  }
+
+  function collectSearchHits() {
+    const query = searchQuery.trim().toLowerCase();
+    searchHits = [];
+    if (!query || rows.length === 0) {
+      return false;
+    }
+    let truncated = false;
+    for (const row of rows) {
+      const hay = `${row.name}\n${row.region1}\n${row.region2}`.toLowerCase();
+      if (!hay.includes(query)) continue;
+      if (searchHits.length >= SEARCH_LIMIT) {
+        truncated = true;
+        break;
+      }
+      searchHits.push(row);
+    }
+    return truncated;
+  }
+
+  function renderSearchResults() {
+    const query = searchQuery.trim();
+    if (!query) return "";
+    if (rows.length === 0 && !errorMessage) {
+      return '<p class="facility-muted">コース一覧を読み込んでいます。</p>';
+    }
+    const truncated = collectSearchHits();
+    if (searchHits.length === 0) {
+      return '<p class="facility-muted">該当するコースがありません。</p>';
+    }
+    const items = searchHits
+      .map(
+        (row, index) => `<li><button type="button" class="facility-search-item" data-search-index="${index}">
+          <span class="facility-search-name">${escapeHtml(row.name)}</span>
+          <span class="facility-muted">${escapeHtml(row.region2)}・${escapeHtml(row.region1)}</span>
+        </button></li>`
+      )
+      .join("");
+    const note = truncated
+      ? '<p class="facility-muted">先頭の8件です。名前をもう少し入れてください。</p>'
+      : "";
+    return `<ul class="facility-search-results">${items}</ul>${note}`;
   }
 
   function renderModal() {
@@ -72,11 +101,11 @@ const FacilitySettings = (() => {
     return `<div class="settings-modal-backdrop" id="facilityReplaceModal" role="dialog" aria-modal="true">
       <div class="settings-modal-panel">
         <h4>${title}</h4>
-        <p class="settings-muted">追加: <strong>${escapeHtml(modal.newItem.name)}</strong></p>
+        <p class="facility-muted">追加: <strong>${escapeHtml(modal.newItem.name)}</strong></p>
         <ul class="settings-replace-list">${modal.current
           .map(
             (item) => `<li><button type="button" class="settings-replace-btn" data-replace-id="${escapeHtml(item.id)}" data-replace-mode="${modal.replaceMode ? "manual" : "csv"}">
-              削除して入れ替え: ${escapeHtml(item.name)} (${item.source === "csv" ? "リスト" : "手動"})
+              削除して入れ替え: ${escapeHtml(item.name)}
             </button></li>`
           )
           .join("")}</ul>
@@ -86,79 +115,84 @@ const FacilitySettings = (() => {
   }
 
   function render(panel) {
-    const region1Options = Object.keys(tree);
-    const region2Options = region1 && tree[region1] ? Object.keys(tree[region1]) : [];
+    const savedCount = Facilities.loadFacilityItemsFromCookie().length;
+    const portalNote = Facilities.usesPortalSettingsFallback()
+      ? '<p class="facility-note">ポータルの施設を初期表示に使っています。保存するとこのページ専用の施設になります。</p>'
+      : "";
+    const clearButton =
+      savedCount > 0
+        ? '<button type="button" class="facility-text-btn" id="clearAllFacilitiesBtn">すべてクリア</button>'
+        : "";
 
-    panel.innerHTML = `<div class="settings-panel">
-      <h2 class="settings-title">施設の設定（リストから最大3件 + 手動1件）</h2>
-      ${Facilities.usesPortalSettingsFallback() ? '<p class="settings-portal-note">ポータル TOP の設定（施設名・緯度経度）を地図の初期表示に利用しています。保存するとこのページ専用の施設として登録されます。</p>' : ""}
-      <div class="settings-section">
-        <h3>現在の予報対象</h3>
-        ${renderFacilityList()}
+    panel.innerHTML = `<div class="facility-settings">
+      ${portalNote}
+      <div class="facility-list-head">
+        <h3>予報している施設</h3>
+        ${clearButton}
       </div>
-      <div class="settings-box">
-        <h3>リストから追加（最大3件）</h3>
-        <label class="settings-label">地方</label>
-        <select id="csvRegion1" class="settings-select">${renderSelectOptions(region1Options, region1, "選択してください")}</select>
-        <label class="settings-label">地域</label>
-        <select id="csvRegion2" class="settings-select" ${region1 ? "" : "disabled"}>${renderSelectOptions(region2Options, region2, "選択してください")}</select>
-        <label class="settings-label">ゴルフコース</label>
-        <select id="csvCourse" class="settings-select" ${region2 ? "" : "disabled"}>${renderCourseOptions()}</select>
-        <button type="button" class="settings-primary-btn" id="addCsvFacilityBtn">リストの施設を追加</button>
-      </div>
-      <div class="settings-section">
-        <h3>手動で緯度経度を指定（1件まで）</h3>
-        <label class="settings-label">施設名 <span class="settings-required">*</span></label>
+      ${renderFacilityList()}
+      <label class="settings-label" for="courseSearch">コースを探す</label>
+      <input type="search" id="courseSearch" class="settings-input facility-search" value="${escapeHtml(searchQuery)}" placeholder="コース名を入力" autocomplete="off">
+      <div id="courseSearchResults">${renderSearchResults()}</div>
+      <button type="button" class="facility-text-btn" id="showManualInputBtn">座標で指定</button>
+      <div id="manualLatLonFields" class="${showManualInput ? "" : "hidden"}">
+        <label class="settings-label" for="manualFacilityName">施設名</label>
         <input type="text" id="manualFacilityName" class="settings-input" value="${escapeHtml(facilityName)}" placeholder="例: 〇〇ゴルフクラブ">
-        <button type="button" class="settings-primary-btn" id="getLocationBtn">現在地から位置情報を取得</button>
-        <button type="button" class="settings-outline-btn" id="showManualInputBtn">緯度・経度を手入力する</button>
-        <div id="manualLatLonFields" class="${showManualInput ? "" : "hidden"}">
-          <div class="settings-latlon-grid">
-            <div><label class="settings-label">緯度</label><input type="number" id="manualLatitude" class="settings-input" step="any" value="${escapeHtml(latitude)}"></div>
-            <div><label class="settings-label">経度</label><input type="number" id="manualLongitude" class="settings-input" step="any" value="${escapeHtml(longitude)}"></div>
-          </div>
+        <div class="settings-latlon-grid">
+          <div><label class="settings-label" for="manualLatitude">緯度</label><input type="number" id="manualLatitude" class="settings-input" step="any" value="${escapeHtml(latitude)}"></div>
+          <div><label class="settings-label" for="manualLongitude">経度</label><input type="number" id="manualLongitude" class="settings-input" step="any" value="${escapeHtml(longitude)}"></div>
         </div>
-        <button type="button" class="settings-save-btn" id="saveManualFacilityBtn">手動施設を保存</button>
+        <button type="button" class="facility-save-btn" id="saveManualFacilityBtn">保存</button>
+        <button type="button" class="facility-text-btn" id="getLocationBtn">現在地を使う</button>
       </div>
       ${errorMessage ? `<div class="settings-error">${escapeHtml(errorMessage)}</div>` : ""}
-      <button type="button" class="settings-danger-btn" id="clearAllFacilitiesBtn">すべての施設をクリア</button>
       ${renderModal()}
     </div>`;
 
     bindEvents(panel);
   }
 
+  function bindSearchClicks(panel) {
+    panel.querySelectorAll(".facility-search-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const row = searchHits[Number(btn.dataset.searchIndex)];
+        if (!row) return;
+        const result = tryAddCsvRow(row);
+        if (result === "added") {
+          searchQuery = "";
+          commitAndClose();
+          return;
+        }
+        render(panel);
+      });
+    });
+  }
+
   function bindEvents(panel) {
-    panel.querySelector("#csvRegion1")?.addEventListener("change", (e) => {
-      region1 = e.target.value;
-      region2 = "";
-      courseKey = "";
-      render(panel);
+    panel.querySelector("#courseSearch")?.addEventListener("input", (event) => {
+      searchQuery = event.target.value;
+      const box = panel.querySelector("#courseSearchResults");
+      if (box) box.innerHTML = renderSearchResults();
+      bindSearchClicks(panel);
     });
-    panel.querySelector("#csvRegion2")?.addEventListener("change", (e) => {
-      region2 = e.target.value;
-      courseKey = "";
-      render(panel);
-    });
-    panel.querySelector("#csvCourse")?.addEventListener("change", (e) => {
-      courseKey = e.target.value;
-    });
-    panel.querySelector("#addCsvFacilityBtn")?.addEventListener("click", handleAddCsv);
-    panel.querySelector("#getLocationBtn")?.addEventListener("click", getCurrentLocation);
+    bindSearchClicks(panel);
+
     panel.querySelector("#showManualInputBtn")?.addEventListener("click", () => {
-      showManualInput = true;
+      showManualInput = !showManualInput;
       render(panel);
+      if (showManualInput) panel.querySelector("#manualFacilityName")?.focus();
     });
+    panel.querySelector("#getLocationBtn")?.addEventListener("click", getCurrentLocation);
     panel.querySelector("#saveManualFacilityBtn")?.addEventListener("click", handleSaveManual);
     panel.querySelector("#clearAllFacilitiesBtn")?.addEventListener("click", handleClearAll);
-    panel.querySelector("#manualFacilityName")?.addEventListener("input", (e) => {
-      facilityName = e.target.value;
+    panel.querySelector("#manualFacilityName")?.addEventListener("input", (event) => {
+      facilityName = event.target.value;
     });
-    panel.querySelector("#manualLatitude")?.addEventListener("input", (e) => {
-      latitude = e.target.value;
+    panel.querySelector("#manualLatitude")?.addEventListener("input", (event) => {
+      latitude = event.target.value;
     });
-    panel.querySelector("#manualLongitude")?.addEventListener("input", (e) => {
-      longitude = e.target.value;
+    panel.querySelector("#manualLongitude")?.addEventListener("input", (event) => {
+      longitude = event.target.value;
     });
 
     panel.querySelectorAll(".settings-remove-btn").forEach((btn) => {
@@ -177,14 +211,13 @@ const FacilitySettings = (() => {
         } else {
           confirmReplace(btn.dataset.replaceId);
         }
-        render(panel);
       });
     });
   }
 
   function tryAddCsvRow(row) {
     const current = Facilities.loadFacilityItemsFromCookie();
-    const csvCount = current.filter((i) => i.source === "csv").length;
+    const csvCount = current.filter((item) => item.source === "csv").length;
     const total = current.length;
     const newItem = {
       source: "csv",
@@ -196,55 +229,42 @@ const FacilitySettings = (() => {
       longitude: row.longitude,
     };
 
-    if (current.some((i) => i.id === newItem.id)) {
+    if (current.some((item) => item.id === newItem.id)) {
       errorMessage = "この施設はすでに追加されています。";
-      return;
+      return "error";
     }
 
     if (csvCount < Facilities.MAX_CSV_FACILITIES && total < Facilities.MAX_TOTAL_FACILITIES) {
       Facilities.saveFacilityItemsToCookie([...current, newItem]);
       errorMessage = "";
-      notifyParent();
-      return;
+      return "added";
     }
 
     modal = { newItem, current };
     errorMessage = "";
+    return "replace";
   }
 
   function confirmReplace(removeId) {
     if (!modal) return;
-    const filtered = modal.current.filter((i) => i.id !== removeId);
+    const filtered = modal.current.filter((item) => item.id !== removeId);
     Facilities.saveFacilityItemsToCookie([...filtered, modal.newItem]);
     modal = null;
-    notifyParent();
+    searchQuery = "";
+    commitAndClose();
   }
 
   function confirmReplaceManual(removeId) {
     if (!modal) return;
-    const filtered = modal.current.filter((i) => i.id !== removeId);
+    const filtered = modal.current.filter((item) => item.id !== removeId);
     Facilities.saveFacilityItemsToCookie([...filtered, modal.newItem]);
     modal = null;
-    notifyParent();
-  }
-
-  function handleAddCsv() {
-    errorMessage = "";
-    const panel = document.getElementById("facility-settings-panel");
-    const courses = tree[region1]?.[region2] || [];
-    const row = courses.find((r) => r.rowKey === courseKey);
-    if (!row) {
-      errorMessage = "地方・地域・ゴルフコースを選択してください。";
-      if (panel) render(panel);
-      return;
-    }
-    tryAddCsvRow(row);
-    if (panel) render(panel);
+    commitAndClose();
   }
 
   function removeFacility(id) {
     const current = Facilities.loadFacilityItemsFromCookie();
-    Facilities.saveFacilityItemsToCookie(current.filter((i) => i.id !== id));
+    Facilities.saveFacilityItemsToCookie(current.filter((item) => item.id !== id));
     if (String(id).startsWith("manual:")) {
       facilityName = "";
       latitude = "";
@@ -255,9 +275,11 @@ const FacilitySettings = (() => {
 
   function getCurrentLocation() {
     errorMessage = "";
+    const panel = document.getElementById("facility-settings-panel");
     if (!navigator.geolocation) {
-      errorMessage = "お使いのブラウザは位置情報APIをサポートしていません。";
+      errorMessage = "お使いのブラウザは位置情報に対応していません。";
       showManualInput = true;
+      if (panel) render(panel);
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -265,14 +287,11 @@ const FacilitySettings = (() => {
         latitude = position.coords.latitude.toFixed(6);
         longitude = position.coords.longitude.toFixed(6);
         showManualInput = true;
-        if (onUpdated) onUpdated(false);
-        const panel = document.getElementById("facility-settings-panel");
         if (panel) render(panel);
       },
       () => {
         showManualInput = true;
-        errorMessage = "位置情報が取得できませんでした。手動で入力してください。";
-        const panel = document.getElementById("facility-settings-panel");
+        errorMessage = "位置情報が取得できませんでした。緯度と経度を入力してください。";
         if (panel) render(panel);
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
@@ -292,7 +311,7 @@ const FacilitySettings = (() => {
       return;
     }
     if (!latitude || !longitude) {
-      errorMessage = "緯度・経度を入力するか、位置情報を取得してください。";
+      errorMessage = "緯度・経度を入力するか、現在地を使ってください。";
       if (panel) render(panel);
       return;
     }
@@ -313,18 +332,12 @@ const FacilitySettings = (() => {
     };
 
     const current = Facilities.loadFacilityItemsFromCookie();
-    const withoutManual = current.filter((i) => i.source !== "manual");
-    const hasManual = current.some((i) => i.source === "manual");
+    const withoutManual = current.filter((item) => item.source !== "manual");
+    const hasManual = current.some((item) => item.source === "manual");
 
-    if (hasManual) {
+    if (hasManual || withoutManual.length < Facilities.MAX_TOTAL_FACILITIES) {
       Facilities.saveFacilityItemsToCookie([...withoutManual, manualItem]);
-      notifyParent();
-      return;
-    }
-
-    if (withoutManual.length < Facilities.MAX_TOTAL_FACILITIES) {
-      Facilities.saveFacilityItemsToCookie([...withoutManual, manualItem]);
-      notifyParent();
+      commitAndClose();
       return;
     }
 
@@ -334,9 +347,6 @@ const FacilitySettings = (() => {
 
   function handleClearAll() {
     Facilities.clearAllFacilitiesCookie();
-    region1 = "";
-    region2 = "";
-    courseKey = "";
     facilityName = "";
     latitude = "";
     longitude = "";
@@ -345,8 +355,18 @@ const FacilitySettings = (() => {
     notifyParent();
   }
 
+  function prepareOpen() {
+    searchQuery = "";
+    errorMessage = "";
+    showManualInput = false;
+    modal = null;
+    const panel = document.getElementById("facility-settings-panel");
+    if (panel) render(panel);
+  }
+
   async function init(options) {
     onUpdated = options.onUpdated;
+    onCommitted = options.onCommitted || null;
     facilityItems = Facilities.loadFacilityItemsFromCookie();
     const manual = Facilities.getManualFacilityFromCookie();
     if (manual) {
@@ -356,10 +376,9 @@ const FacilitySettings = (() => {
     } else {
       const portal = Facilities.loadPortalSettingsAsFacilityItem();
       if (portal) {
-        facilityName = portal.name;
+        facilityName = portal.name === "ポータル設定の施設" ? "" : portal.name;
         latitude = String(portal.latitude);
         longitude = String(portal.longitude);
-        showManualInput = true;
       }
     }
 
@@ -367,21 +386,15 @@ const FacilitySettings = (() => {
 
     try {
       const res = await fetch("data/golfCourse20260525.csv");
-      if (!res.ok) throw new Error(`CSVの取得に失敗しました (${res.status})`);
+      if (!res.ok) throw new Error(`コース一覧の取得に失敗しました (${res.status})`);
       const text = await res.text();
       rows = GolfCourseCsv.parseGolfCourseCsv(text);
-      tree = GolfCourseCsv.buildRegionTree(rows);
-    } catch (e) {
-      errorMessage = e.message || "CSVの読み込みに失敗しました";
+    } catch (error) {
+      errorMessage = error.message || "コース一覧の読み込みに失敗しました";
     }
 
     render(options.panel);
   }
 
-  function refresh(panel) {
-    facilityItems = Facilities.loadFacilityItemsFromCookie();
-    render(panel);
-  }
-
-  return { init, refresh };
+  return { init, prepareOpen };
 })();

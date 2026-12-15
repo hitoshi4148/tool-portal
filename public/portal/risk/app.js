@@ -3,39 +3,76 @@ document.addEventListener("DOMContentLoaded", () => {
   const mapStatus = document.getElementById("map-status");
   const settingsPanel = document.getElementById("facility-settings-panel");
   const settingsToggleBtn = document.getElementById("settings-toggle-btn");
-  const facilitySummary = document.getElementById("facility-summary");
+  const facilityDialog = document.getElementById("facility-dialog");
+  const facilityDialogClose = document.getElementById("facility-dialog-close");
+  const facilityDialogBackdrop = document.getElementById("facility-dialog-backdrop");
+  const outlookSection = document.getElementById("risk-outlook");
+  const outlookTabs = document.getElementById("risk-outlook-tabs");
+  const outlookChart = document.getElementById("risk-outlook-chart");
 
   let map = null;
   let markersLayer = null;
+  let outlookResults = [];
+  let selectedOutlookId = null;
 
   DiseaseRiskUI.init();
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
+    if (event.key !== "Escape") return;
+    const logicModal = document.getElementById("disease-logic-modal");
+    if (logicModal && !logicModal.classList.contains("hidden")) {
       DiseaseRiskUI.closeDiseaseLogicModal();
+      return;
+    }
+    if (facilityDialog && !facilityDialog.classList.contains("hidden")) {
+      closeFacilityDialog();
     }
   });
 
-  settingsToggleBtn.addEventListener("click", () => {
-    const hidden = settingsPanel.classList.toggle("hidden");
-    settingsToggleBtn.textContent = hidden ? "施設を設定" : "施設設定を閉じる";
+  function openFacilityDialog() {
+    if (!facilityDialog) return;
+    FacilitySettings.prepareOpen();
+    facilityDialog.classList.remove("hidden");
+    const search = facilityDialog.querySelector("#courseSearch");
+    if (search) search.focus();
+  }
+
+  function closeFacilityDialog() {
+    if (!facilityDialog) return;
+    facilityDialog.classList.add("hidden");
+    settingsToggleBtn?.focus();
     window.setTimeout(() => refreshMapLayout(), 150);
+  }
+
+  settingsToggleBtn.addEventListener("click", () => {
+    if (facilityDialog.classList.contains("hidden")) {
+      openFacilityDialog();
+    } else {
+      closeFacilityDialog();
+    }
   });
+  facilityDialogClose?.addEventListener("click", closeFacilityDialog);
+  facilityDialogBackdrop?.addEventListener("click", closeFacilityDialog);
 
   function updateFacilitySummary() {
     const saved = Facilities.loadFacilityItemsFromCookie();
+    const portalFallback = saved.length === 0 && Facilities.usesPortalSettingsFallback();
+    const unset = saved.length === 0 && !portalFallback;
+    let text = "未設定";
     if (saved.length > 0) {
-      facilitySummary.textContent = saved.map((i) => i.name).join("、");
-    } else if (Facilities.usesPortalSettingsFallback()) {
+      text = saved.map((item) => item.name).join("、");
+    } else if (portalFallback) {
       const portal = Facilities.loadPortalSettingsAsFacilityItem();
-      facilitySummary.textContent = `${portal.name}（ポータル設定）`;
-    } else {
-      facilitySummary.textContent = "なし";
+      text = `${portal.name}（ポータル設定）`;
     }
-    settingsToggleBtn.textContent =
-      saved.length > 0 || Facilities.usesPortalSettingsFallback()
-        ? "施設設定を変更"
-        : "施設を設定";
+    document.querySelectorAll(".facility-summary").forEach((element) => {
+      const inBar = Boolean(element.closest(".risk-facility-bar"));
+      element.textContent = unset && inBar ? "施設は未設定です" : text;
+    });
+    document.querySelector(".risk-facility-bar")?.classList.toggle("risk-facility-bar--empty", unset);
+    if (settingsToggleBtn) {
+      settingsToggleBtn.textContent = unset ? "施設を設定" : "施設を変更";
+    }
   }
 
   function setMapStatus(message, isError = false) {
@@ -93,6 +130,9 @@ document.addEventListener("DOMContentLoaded", () => {
       updateFacilitySummary();
       loadMapData();
     },
+    onCommitted: () => {
+      closeFacilityDialog();
+    },
   });
 
   updateFacilitySummary();
@@ -125,10 +165,64 @@ document.addEventListener("DOMContentLoaded", () => {
       .replace(/"/g, "&quot;");
   }
 
+  function hideOutlook() {
+    outlookResults = [];
+    selectedOutlookId = null;
+    if (!outlookSection) return;
+    outlookSection.hidden = true;
+    outlookTabs.innerHTML = "";
+    outlookChart.innerHTML = "";
+  }
+
+  function renderOutlook(facilityId, options = {}) {
+    if (!outlookSection || outlookResults.length === 0) {
+      hideOutlook();
+      return;
+    }
+
+    const selected =
+      outlookResults.find((item) => item.id === facilityId) || outlookResults[0];
+    selectedOutlookId = selected.id;
+    outlookSection.hidden = false;
+
+    if (outlookResults.length > 1) {
+      outlookTabs.innerHTML = outlookResults
+        .map(
+          (item) =>
+            `<button type="button" class="risk-outlook-tab${
+              item.id === selected.id ? " is-active" : ""
+            }" role="tab" aria-selected="${item.id === selected.id}" data-facility-id="${escapeHtml(
+              item.id
+            )}">${escapeHtml(item.name)}</button>`
+        )
+        .join("");
+    } else {
+      outlookTabs.innerHTML = "";
+    }
+
+    outlookChart.innerHTML = `
+      <p class="risk-outlook-place">${escapeHtml(selected.name)}</p>
+      ${DiseaseRiskUI.buildOutlookChartHtml(selected.outlook)}
+    `;
+
+    if (options.scroll) {
+      outlookSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  if (outlookTabs) {
+    outlookTabs.addEventListener("click", (event) => {
+      const tab = event.target.closest(".risk-outlook-tab");
+      if (!tab) return;
+      renderOutlook(tab.dataset.facilityId);
+    });
+  }
+
   async function loadMapData() {
     if (!map || !markersLayer) return;
 
     markersLayer.clearLayers();
+    hideOutlook();
     const facilities = Facilities.getForecastFacilities();
 
     if (facilities.length === 0) {
@@ -162,6 +256,9 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       const bounds = [];
+      outlookResults = (data.results || []).filter(
+        (item) => item.success && Array.isArray(item.outlook) && item.outlook.length > 0
+      );
 
       facilities.forEach((facility) => {
         const result = resultMap.get(facility.id);
@@ -208,6 +305,10 @@ document.addEventListener("DOMContentLoaded", () => {
           className: "risk-map-popup",
         });
 
+        marker.on("click", () => {
+          renderOutlook(facility.id, { scroll: true });
+        });
+
         marker.addTo(markersLayer);
 
         if (maxDisease.name && maxDisease.risk !== null) {
@@ -232,6 +333,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       clearMapStatus();
       refreshMapLayout();
+      renderOutlook(selectedOutlookId);
     } catch (err) {
       setMapStatus(err.message || "データ取得に失敗しました", true);
     }

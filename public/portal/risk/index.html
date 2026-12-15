@@ -18,23 +18,11 @@
   <link rel="icon" type="image/png" href="/portal/grow-and-progress-logo.png?v=2">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="../portal.css?v=20261207v7">
-  <link rel="stylesheet" href="style.css?v=20250902v134">
+  <link rel="stylesheet" href="style.css?v=20261215v7">
 </head>
 <body>
   <div class="risk-page">
     <p class="portal-back"><a href="/portal/">← ツールポータルに戻る</a></p>
-
-    <section class="portal-banners" aria-label="関連リンク">
-      <a class="portal-banner-link" href="https://www.turf-tools.jp/services-4" target="_blank" rel="noopener noreferrer">
-        <img src="/portal/banner_pr_size1.png" alt="芝管理のプロにPRしませんか？農薬・資材・機械メーカー様向け アプリ内掲載パートナー募集中" width="240" height="90">
-      </a>
-      <a class="portal-banner-link" href="https://www.turf-tools.jp/blog" target="_blank" rel="noopener noreferrer">
-        <img src="/portal/bloglink.png" alt="芝管理技術ブログ — 芝管理の考え方を理解する" width="220" height="73">
-      </a>
-      <a class="portal-banner-link" href="https://www.youtube.com/channel/UCSRU0zk4Fj1ETWqMRlJDPJQ" target="_blank" rel="noopener noreferrer">
-        <img src="/portal/youtubelink.png" alt="YouTube — 現場で役立つ芝管理ノウハウ グロウアンドプログレス" width="220" height="73">
-      </a>
-    </section>
 
     <header class="risk-header">
       <h1>芝しごと・病害リスク予報</h1>
@@ -44,19 +32,38 @@
         <a href="https://www.turf-tools.jp/post/%E3%80%8C%E8%8A%9D%E3%81%97%E3%81%94%E3%81%A8%E3%83%BB%E7%97%85%E5%AE%B3%E3%83%AA%E3%82%B9%E3%82%AF%E4%BA%88%E5%A0%B1-v2-0-0%E3%80%8D%E3%82%92%E5%85%AC%E9%96%8B%E3%81%97%E3%81%BE%E3%81%97%E3%81%9F" class="portal-brand-link" target="_blank" rel="noopener noreferrer">【新しい解説】</a>
         <a href="https://youtu.be/uVXxHfELuuo" class="portal-brand-link" target="_blank" rel="noopener noreferrer">【▶解説動画】</a>
       </p>
-      <p class="risk-sublead">各地点の円アイコンをクリックすると、病害ごとの詳細リスク（翌日・明後日 朝6:00）が表示されます</p>
-      <button type="button" id="settings-toggle-btn" class="risk-settings-btn">施設を設定</button>
+      <p class="risk-sublead">各地点の円アイコンをクリックすると、病害ごとの詳細リスク（翌日・明後日 朝6:00）が表示されます。地図の下には、朝6時のリスクの変化を出します。</p>
+      <p class="risk-facility-bar risk-facility-bar--empty">
+        <span class="facility-summary">施設は未設定です</span>
+        <button type="button" id="settings-toggle-btn" class="risk-facility-btn">施設を設定</button>
+      </p>
     </header>
-
-    <div id="facility-settings-panel" class="hidden"></div>
 
     <div id="map-status" class="map-status hidden"></div>
     <div class="risk-map-wrap">
       <div id="risk-map" class="risk-map" aria-label="病害リスク地図"></div>
     </div>
 
+    <section id="risk-outlook" class="risk-outlook" hidden aria-label="病害リスクの変化">
+      <h2>朝6時のリスクの変化</h2>
+      <div id="risk-outlook-tabs" class="risk-outlook-tabs" role="tablist"></div>
+      <div id="risk-outlook-chart"></div>
+      <p class="risk-outlook-note">各点はその日の朝6時の指標です。先の日は6時間ごとの気温・湿度から日平均を作っています。感染の確率や散布の基準ではありません。</p>
+    </section>
+
+    <div id="facility-dialog" class="facility-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="facility-dialog-title">
+      <div class="facility-dialog-backdrop" id="facility-dialog-backdrop"></div>
+      <div class="facility-dialog-panel">
+        <div class="facility-dialog-header">
+          <h2 id="facility-dialog-title">施設</h2>
+          <button type="button" id="facility-dialog-close" class="facility-dialog-close">閉じる</button>
+        </div>
+        <div id="facility-settings-panel"></div>
+      </div>
+    </div>
+
     <footer class="risk-footer">
-      <p>表示施設: <span id="facility-summary">なし</span></p>
+      <p>表示施設: <span class="facility-summary">未設定</span></p>
       <p>データ取得: NASA POWER API（過去データ）、MET Norway API（予報データ）</p>
       <nav class="risk-app-links" aria-label="芝しごとアプリ">
         <a href="/portal/">ポータル</a>
@@ -70,13 +77,24 @@
         <a href="https://climate-map-x30t.onrender.com/" target="_blank" rel="noopener noreferrer">温量指数気候区分マップ</a>
         <a href="https://claim-survival.onrender.com/" target="_blank" rel="noopener noreferrer">クレームサバイバル</a>
       </nav>
+      <section class="portal-banners" aria-label="関連リンク">
+        <a class="portal-banner-link" href="https://www.turf-tools.jp/services-4" target="_blank" rel="noopener noreferrer">
+          <img src="/portal/banner_pr_size1.png" alt="芝管理のプロにPRしませんか？農薬・資材・機械メーカー様向け アプリ内掲載パートナー募集中" width="240" height="90">
+        </a>
+        <a class="portal-banner-link" href="https://www.turf-tools.jp/blog" target="_blank" rel="noopener noreferrer">
+          <img src="/portal/bloglink.png" alt="芝管理技術ブログ — 芝管理の考え方を理解する" width="220" height="73">
+        </a>
+        <a class="portal-banner-link" href="https://www.youtube.com/channel/UCSRU0zk4Fj1ETWqMRlJDPJQ" target="_blank" rel="noopener noreferrer">
+          <img src="/portal/youtubelink.png" alt="YouTube — 現場で役立つ芝管理ノウハウ グロウアンドプログレス" width="220" height="73">
+        </a>
+      </section>
       <p class="footer-gp">
         <a href="https://www.turf-tools.jp/" target="_blank" rel="noopener noreferrer" class="footer-gp-link">
           <img src="/portal/grow-and-progress-logo.png?v=2" alt="" class="footer-gp-logo" width="72" height="72">
           <span class="footer-gp-name">グロウアンドプログレス</span>
         </a>
       </p>
-      <p class="risk-version">Version 2.2.3 ｜ 2026.09</p>
+      <p class="risk-version">Version 2.2.4 ｜ 2026.12</p>
     </footer>
   </div>
 
@@ -92,10 +110,10 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="../disease-risk-ui.js?v=20261207v7"></script>
+  <script src="../disease-risk-ui.js?v=20261215v2"></script>
   <script src="facilities.js"></script>
   <script src="golf-course-csv.js"></script>
-  <script src="facility-settings.js"></script>
-  <script src="app.js"></script>
+  <script src="facility-settings.js?v=20261215v3"></script>
+  <script src="app.js?v=20261215v4"></script>
 </body>
 </html>

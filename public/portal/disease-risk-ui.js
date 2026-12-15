@@ -90,6 +90,7 @@ const DiseaseRiskUI = (() => {
       formula: "リスク比 = 該当時間数 / 夜間総時間数",
       conditions: [
         "評価時間: JST 20:00–翌6:00",
+        "METの6時間間隔は、その時刻から続く夜間の時間として数える",
         "条件: 気温≥20℃ かつ 湿度≥90%",
         "リスク = 該当時間の割合×2",
         "50%以上で最大リスク",
@@ -503,6 +504,205 @@ const DiseaseRiskUI = (() => {
     });
   }
 
+  const OUTLOOK_LINE_COLORS = {
+    dollarSpot: "#1d6a4f",
+    brownPatch: "#1e3a8a",
+    pythium: "#c2410c",
+    anthracnose: "#6b4c9a",
+    largePatch: "#0f766e",
+  };
+
+  const OUTLOOK_BANDS = [
+    { from: 0, max: 20, name: "低い", bar: "#3B82F6" },
+    { from: 20, max: 40, name: "やや高", bar: "#10B981" },
+    { from: 40, max: 60, name: "高め", bar: "#FBBF24" },
+    { from: 60, max: 80, name: "高い", bar: "#F97316" },
+    { from: 80, max: 101, name: "非常に高", bar: "#EF4444" },
+  ];
+
+  const OUTLOOK_WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+
+  function escapeOutlookHtml(text) {
+    return String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function outlookBand(score) {
+    return OUTLOOK_BANDS.find((band) => score < band.max) || null;
+  }
+
+  function outlookAxisLabel(dateStr) {
+    const [year, month, day] = String(dateStr).split("-").map(Number);
+    if (!year || !month || !day) return String(dateStr);
+    const weekday = OUTLOOK_WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+    return `${month}/${day}(${weekday})`;
+  }
+
+  function buildOutlookChartHtml(outlook) {
+    const points = Array.isArray(outlook) ? outlook : [];
+    const hasScore = points.some((point) =>
+      DISEASE_ITEMS.some((item) => point.risks && point.risks[item.key] != null)
+    );
+    if (!hasScore) {
+      return `<p class="risk-outlook-empty">リスクの変化を計算できませんでした。</p>`;
+    }
+
+    const series = DISEASE_ITEMS.map((item) => ({
+      name: item.name,
+      color: OUTLOOK_LINE_COLORS[item.key] || "#1d6a4f",
+      points: points.map((point, index) => {
+        const score = point.risks ? point.risks[item.key] : null;
+        return { index, score: score == null || Number.isNaN(Number(score)) ? null : Number(score) };
+      }),
+    }));
+    const count = Math.max(points.length, 1);
+    const width = Math.max(640, count * 88);
+    const height = 220;
+    const left = 36;
+    const right = 14;
+    const top = 16;
+    const bottom = 28;
+    const plotWidth = width - left - right;
+    const plotHeight = height - top - bottom;
+    const xAt = (index) => left + ((index + 0.5) * plotWidth) / count;
+    const yAt = (score) => top + (1 - score / 100) * plotHeight;
+    const bands = OUTLOOK_BANDS.map((band) => {
+      const ceiling = Math.min(band.max, 100);
+      const y = yAt(ceiling);
+      const bandHeight = ((ceiling - band.from) / 100) * plotHeight;
+      return `<rect x="${left}" y="${y}" width="${plotWidth}" height="${bandHeight}" fill="${band.bar}" opacity="0.2"></rect>`;
+    }).join("");
+    const guides = [0, 20, 40, 60, 80, 100]
+      .map((tick) => {
+        const y = yAt(tick);
+        return `<line x1="${left}" y1="${y}" x2="${left + plotWidth}" y2="${y}" stroke="#f7faf7" stroke-width="1"></line><text x="${left - 8}" y="${y + 4}" text-anchor="end" class="chart-tick">${tick}</text>`;
+      })
+      .join("");
+    const labels = points
+      .map(
+        (point, index) =>
+          `<text x="${xAt(index)}" y="${height - 10}" text-anchor="middle" class="chart-tick">${escapeOutlookHtml(outlookAxisLabel(point.date))}</text>`
+      )
+      .join("");
+    const pendingLabels = [];
+    const segments = [];
+    const lines = series
+      .map((item) => {
+        const runs = [];
+        let run = [];
+        for (const point of item.points) {
+          if (point.score == null) {
+            if (run.length) runs.push(run);
+            run = [];
+          } else {
+            run.push(point);
+          }
+        }
+        if (run.length) runs.push(run);
+        const paths = runs
+          .filter((segment) => segment.length > 1)
+          .map((segment) => {
+            const coords = segment.map((point) => [xAt(point.index), yAt(point.score)]);
+            for (let i = 1; i < coords.length; i += 1) segments.push([...coords[i - 1], ...coords[i]]);
+            const length = coords.reduce((sum, coord, index) => {
+              if (index === 0) return 0;
+              const previous = coords[index - 1];
+              return sum + Math.hypot(coord[0] - previous[0], coord[1] - previous[1]);
+            }, 0);
+            return `<polyline class="chart-line" style="--line-length:${length.toFixed(2)}" points="${coords.map((coord) => coord.join(",")).join(" ")}" fill="none" stroke="${item.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>`;
+          })
+          .join("");
+        const dots = item.points
+          .filter((point) => point.score != null)
+          .map((point) => {
+            const delay = ((point.index / Math.max(count - 1, 1)) * 2.6).toFixed(2);
+            return `<circle class="chart-dot" style="animation-delay:${delay}s" cx="${xAt(point.index)}" cy="${yAt(point.score)}" r="4" fill="${item.color}"></circle>`;
+          })
+          .join("");
+        const peak = item.points.reduce(
+          (best, point) => (point.score != null && (!best || point.score > best.score) ? point : best),
+          null
+        );
+        if (peak) {
+          const band = outlookBand(peak.score);
+          pendingLabels.push({
+            index: peak.index,
+            score: peak.score,
+            name: band ? band.name : "",
+            color: item.color,
+          });
+        }
+        return paths + dots;
+      })
+      .join("");
+    const lineClearance = (x, y) => {
+      let nearest = Infinity;
+      for (const [x1, y1, x2, y2] of segments) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = dx * dx + dy * dy || 1;
+        let t = ((x - x1) * dx + (y - y1) * dy) / len;
+        t = Math.max(0, Math.min(1, t));
+        nearest = Math.min(nearest, Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy)));
+      }
+      return nearest;
+    };
+    const labelOptions = (label) => {
+      const px = xAt(label.index);
+      const py = yAt(label.score);
+      const approx = Math.max(36, label.name.length * 12);
+      const gap = 18;
+      return [
+        { anchor: "start", x: px + 9, y: py - gap },
+        { anchor: "end", x: px - 9, y: py - gap },
+        { anchor: "start", x: px + 9, y: py + gap },
+        { anchor: "end", x: px - 9, y: py + gap },
+      ]
+        .map((option) => {
+          const textLeft = option.anchor === "start" ? option.x : option.x - approx;
+          if (textLeft < left + 2 || textLeft + approx > left + plotWidth - 2) return null;
+          if (option.y < top + 8 || option.y > height - bottom - 2) return null;
+          const samples = [0.12, 0.5, 0.88].map((t) => textLeft + approx * t);
+          const gapFromLine = Math.min(...samples.map((sample) => lineClearance(sample, option.y)));
+          return { ...option, approx, gapFromLine, textLeft };
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.gapFromLine - a.gapFromLine || (a.y < py ? -1 : 1));
+    };
+    const boxesOverlap = (a, b) =>
+      a.textLeft < b.textLeft + b.approx + 4 &&
+      b.textLeft < a.textLeft + a.approx + 4 &&
+      Math.abs(a.y - b.y) < 16;
+    const peakLabels = [];
+    for (const label of [...pendingLabels].sort((a, b) => b.score - a.score)) {
+      const placed = labelOptions(label).find((option) => peakLabels.every((kept) => !boxesOverlap(option, kept)));
+      if (placed) peakLabels.push({ ...label, ...placed });
+    }
+    const peakText = peakLabels
+      .map((label) => {
+        const rectX = label.textLeft - 3;
+        const rectY = label.y - 8;
+        const delay = ((label.index / Math.max(count - 1, 1)) * 2.6 + 0.15).toFixed(2);
+        return `<g class="chart-tag" style="animation-delay:${delay}s"><rect x="${rectX}" y="${rectY}" width="${label.approx + 6}" height="15" rx="3" fill="#ffffff" opacity="0.94"></rect><text x="${label.x}" y="${label.y}" text-anchor="${label.anchor}" class="chart-peak" fill="${label.color}" dominant-baseline="middle">${escapeOutlookHtml(label.name)}</text></g>`;
+      })
+      .join("");
+    const legend = series
+      .map(
+        (item) =>
+          `<li><i style="background:${item.color}"></i>${escapeOutlookHtml(item.name)}</li>`
+      )
+      .join("");
+    const scale = OUTLOOK_BANDS.map(
+      (band) =>
+        `<li><i style="background:${band.bar}"></i>${escapeOutlookHtml(band.name)} ${band.from}–${Math.min(band.max, 100) === 100 ? 100 : band.max - 1}</li>`
+    ).join("");
+
+    return `<svg class="pressure-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="朝6時の病害リスク">${bands}${guides}${labels}${lines}${peakText}</svg><ul class="chart-legend">${legend}</ul><ul class="risk-outlook-scale">${scale}</ul>`;
+  }
+
   let initialized = false;
 
   function init() {
@@ -526,6 +726,7 @@ const DiseaseRiskUI = (() => {
     getMaxRiskFromForecast,
     getMaxRiskDiseaseFromForecast,
     buildFacilityPopupHtml,
+    buildOutlookChartHtml,
     bindLogicButtons,
     openDiseaseLogicModal,
     closeDiseaseLogicModal,

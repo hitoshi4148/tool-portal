@@ -15,10 +15,19 @@ import {
   DiseaseWeatherInput,
 } from "./disease-risk-calculator";
 
+export interface DiseaseRiskOutlookPoint {
+  date: string;
+  risks: DiseaseRiskResult;
+}
+
 export interface MultiDayDiseaseRiskForecast {
   tomorrow: DiseaseRiskResult;
   dayAfterTomorrow: DiseaseRiskResult;
+  outlook: DiseaseRiskOutlookPoint[];
 }
+
+/** MET compact は約10日先まで。今日0時からその先を切り捨てない。 */
+const MET_OUTLOOK_HOURS = 24 * 11;
 
 /**
  * NASA daily often lags several days with -999 fills.
@@ -115,30 +124,76 @@ function prepareWeatherAtTarget(
   return { daily, hourly };
 }
 
+function jstHourNow(): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Tokyo",
+    hour: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const hour = Number(parts.find((part) => part.type === "hour")?.value ?? "0");
+  return hour === 24 ? 0 : hour;
+}
+
+function outlookTargetDateTimes(forecastHourly: HourlyWeatherRecord[]): string[] {
+  if (forecastHourly.length === 0) {
+    return [buildTargetDateTimeJst(1, 6), buildTargetDateTimeJst(2, 6)];
+  }
+  const startDay = jstHourNow() < 6 ? 0 : 1;
+  const lastMs =
+    forecastHourly.length === 0
+      ? 0
+      : Math.max(
+          ...forecastHourly.map((row) => new Date(row.datetime).getTime())
+        );
+  const targets: string[] = [];
+
+  for (let day = startDay; day <= 10; day++) {
+    const target = buildTargetDateTimeJst(day, 6);
+    const targetMs = new Date(target).getTime();
+    if (lastMs > 0 && targetMs > lastMs + 6 * 60 * 60 * 1000) {
+      break;
+    }
+    targets.push(target);
+  }
+
+  if (targets.length === 0) {
+    return [buildTargetDateTimeJst(1, 6), buildTargetDateTimeJst(2, 6)];
+  }
+  return targets;
+}
+
 export function computeDiseaseRiskForecast(
   nasaDaily: DailyWeatherRecord[],
   nasaHourly: HourlyWeatherRecord[],
   forecastHourly: HourlyWeatherRecord[]
 ): MultiDayDiseaseRiskForecast {
-  const tomorrowTarget = buildTargetDateTimeJst(1, 6);
-  const dayAfterTomorrowTarget = buildTargetDateTimeJst(2, 6);
+  const scored = new Map<string, DiseaseRiskResult>();
+  const scoreAt = (targetDateTime: string) => {
+    const cached = scored.get(targetDateTime);
+    if (cached) {
+      return cached;
+    }
+    const risks = calculateAllDiseaseRisks(
+      prepareWeatherAtTarget(
+        nasaDaily,
+        nasaHourly,
+        forecastHourly,
+        targetDateTime
+      )
+    );
+    scored.set(targetDateTime, risks);
+    return risks;
+  };
 
-  const tomorrowWeather = prepareWeatherAtTarget(
-    nasaDaily,
-    nasaHourly,
-    forecastHourly,
-    tomorrowTarget
-  );
-  const dayAfterTomorrowWeather = prepareWeatherAtTarget(
-    nasaDaily,
-    nasaHourly,
-    forecastHourly,
-    dayAfterTomorrowTarget
-  );
+  const targets = outlookTargetDateTimes(forecastHourly);
 
   return {
-    tomorrow: calculateAllDiseaseRisks(tomorrowWeather),
-    dayAfterTomorrow: calculateAllDiseaseRisks(dayAfterTomorrowWeather),
+    tomorrow: scoreAt(buildTargetDateTimeJst(1, 6)),
+    dayAfterTomorrow: scoreAt(buildTargetDateTimeJst(2, 6)),
+    outlook: targets.map((targetDateTime) => ({
+      date: targetDateTime.slice(0, 10),
+      risks: scoreAt(targetDateTime),
+    })),
   };
 }
 
@@ -154,7 +209,7 @@ export async function fetchDiseaseRiskForecast(
   const [nasaDaily, nasaHourly, forecastHourly] = await Promise.all([
     fetchNasaPowerDaily(latitude, longitude, dailyStartDate, endDate),
     fetchNasaPowerHourly(latitude, longitude, hourlyStartDate, endDate),
-    fetchMetNorwayFromToday(latitude, longitude, 72),
+    fetchMetNorwayFromToday(latitude, longitude, MET_OUTLOOK_HOURS),
   ]);
 
   return computeDiseaseRiskForecast(nasaDaily, nasaHourly, forecastHourly);

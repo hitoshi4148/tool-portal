@@ -52,6 +52,7 @@ export const onRequestPost: PagesFunction = async (context) => {
             success: true,
             tomorrow: forecast.tomorrow,
             dayAfterTomorrow: forecast.dayAfterTomorrow,
+            outlook: forecast.outlook,
           };
         } catch (error) {
           return {
