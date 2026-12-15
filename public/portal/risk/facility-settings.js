@@ -1,5 +1,5 @@
 const FacilitySettings = (() => {
-  const SEARCH_LIMIT = 8;
+  const SEARCH_LIMIT = 30;
   let rows = [];
   let facilityItems = [];
   let modal = null;
@@ -49,23 +49,35 @@ const FacilitySettings = (() => {
       .join("")}</ul>`;
   }
 
+  function searchRank(row, query) {
+    const name = row.name.toLowerCase();
+    const region2 = row.region2.toLowerCase();
+    const region1 = row.region1.toLowerCase();
+    if (name.startsWith(query)) return 0;
+    if (name.includes(query)) return 1;
+    if (region2 === query || region2.startsWith(query)) return 2;
+    if (region2.includes(query)) return 3;
+    if (region1 === query || region1.startsWith(query)) return 4;
+    if (region1.includes(query)) return 5;
+    return -1;
+  }
+
   function collectSearchHits() {
     const query = searchQuery.trim().toLowerCase();
     searchHits = [];
     if (!query || rows.length === 0) {
       return false;
     }
-    let truncated = false;
-    for (const row of rows) {
-      const hay = `${row.name}\n${row.region1}\n${row.region2}`.toLowerCase();
-      if (!hay.includes(query)) continue;
-      if (searchHits.length >= SEARCH_LIMIT) {
-        truncated = true;
-        break;
-      }
-      searchHits.push(row);
-    }
-    return truncated;
+    const ranked = [];
+    rows.forEach((row, index) => {
+      const rank = searchRank(row, query);
+      if (rank >= 0) ranked.push({ row, rank, index });
+    });
+    ranked.sort((a, b) => a.rank - b.rank || a.index - b.index);
+    const hasAreaOrName = ranked.some((item) => item.rank <= 3);
+    const relevant = ranked.filter((item) => !hasAreaOrName || item.rank <= 4);
+    searchHits = relevant.slice(0, SEARCH_LIMIT).map((item) => item.row);
+    return relevant.length > SEARCH_LIMIT;
   }
 
   function renderSearchResults() {
@@ -87,7 +99,7 @@ const FacilitySettings = (() => {
       )
       .join("");
     const note = truncated
-      ? '<p class="facility-muted">先頭の8件です。名前をもう少し入れてください。</p>'
+      ? `<p class="facility-muted">関連の高い${SEARCH_LIMIT}件です。名前をもう少し入れてください。</p>`
       : "";
     return `<ul class="facility-search-results">${items}</ul>${note}`;
   }
