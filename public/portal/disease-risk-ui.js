@@ -689,6 +689,24 @@ const DiseaseRiskUI = (() => {
         return `<g class="chart-tag" style="animation-delay:${delay}s"><rect x="${rectX}" y="${rectY}" width="${label.approx + 6}" height="15" rx="3" fill="#ffffff" opacity="0.94"></rect><text x="${label.x}" y="${label.y}" text-anchor="${label.anchor}" class="chart-peak" fill="${label.color}" dominant-baseline="middle">${escapeOutlookHtml(label.name)}</text></g>`;
       })
       .join("");
+    const dayHits = points
+      .map((point, index) => {
+        const label = outlookAxisLabel(point.date);
+        const payload = escapeOutlookHtml(
+          JSON.stringify({
+            label,
+            rows: series.map((item) => ({
+              name: item.name,
+              color: item.color,
+              score: item.points[index].score,
+            })),
+          })
+        );
+        const hitX = left + (index * plotWidth) / count;
+        const hitW = plotWidth / count;
+        return `<rect class="chart-day-hit" data-day="${payload}" x="${hitX}" y="${top}" width="${hitW}" height="${height - top - 2}" fill="transparent" pointer-events="all" aria-label="${escapeOutlookHtml(label)}の病害リスク"></rect>`;
+      })
+      .join("");
     const legend = series
       .map(
         (item) =>
@@ -700,7 +718,68 @@ const DiseaseRiskUI = (() => {
         `<li><i style="background:${band.bar}"></i>${escapeOutlookHtml(band.name)} ${band.from}–${Math.min(band.max, 100) === 100 ? 100 : band.max - 1}</li>`
     ).join("");
 
-    return `<svg class="pressure-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="朝6時の病害リスク">${bands}${guides}${labels}${lines}${peakText}</svg><ul class="chart-legend">${legend}</ul><ul class="risk-outlook-scale">${scale}</ul>`;
+    return `<div class="risk-outlook-plot"><svg class="pressure-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="朝6時の病害リスク">${bands}${guides}${labels}${lines}${peakText}${dayHits}</svg><div class="risk-outlook-hover" hidden></div></div><ul class="chart-legend">${legend}</ul><ul class="risk-outlook-scale">${scale}</ul>`;
+  }
+
+  function showOutlookHover(root, hit) {
+    const plot = hit.closest(".risk-outlook-plot");
+    const tip = plot && plot.querySelector(".risk-outlook-hover");
+    if (!plot || !tip) return;
+    let day;
+    try {
+      day = JSON.parse(hit.dataset.day || "");
+    } catch (error) {
+      return;
+    }
+    const rows = (day.rows || [])
+      .map((row) => {
+        const numeric = Number(row.score);
+        const score = row.score == null || Number.isNaN(numeric) ? "—" : `${Math.round(numeric)}%`;
+        return `<li><i style="background:${escapeOutlookHtml(row.color)}"></i><span>${escapeOutlookHtml(row.name)}</span><strong>${score}</strong></li>`;
+      })
+      .join("");
+    tip.innerHTML = `<p class="risk-outlook-hover-date">${escapeOutlookHtml(day.label || "")}</p><ul>${rows}</ul>`;
+    tip.hidden = false;
+    plot.querySelectorAll(".chart-day-hit.is-active").forEach((node) => node.classList.remove("is-active"));
+    hit.classList.add("is-active");
+
+    const plotRect = plot.getBoundingClientRect();
+    const hitRect = hit.getBoundingClientRect();
+    let left = hitRect.right - plotRect.left + 8;
+    if (left + tip.offsetWidth > plotRect.width - 4) {
+      left = hitRect.left - plotRect.left - tip.offsetWidth - 8;
+    }
+    left = Math.max(4, Math.min(left, plotRect.width - tip.offsetWidth - 4));
+    let top = hitRect.top - plotRect.top + 6;
+    if (top + tip.offsetHeight > plotRect.height - 4) {
+      top = plotRect.height - tip.offsetHeight - 4;
+    }
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+  }
+
+  function hideOutlookHover(root) {
+    root.querySelectorAll(".risk-outlook-hover").forEach((tip) => {
+      tip.hidden = true;
+    });
+    root.querySelectorAll(".chart-day-hit.is-active").forEach((node) => node.classList.remove("is-active"));
+  }
+
+  function bindOutlookChart(root) {
+    if (!root || root.dataset.outlookBound === "1") return;
+    root.dataset.outlookBound = "1";
+    root.addEventListener("pointerover", (event) => {
+      const hit = event.target.closest(".chart-day-hit");
+      if (!hit || !root.contains(hit)) return;
+      showOutlookHover(root, hit);
+    });
+    root.addEventListener("pointerout", (event) => {
+      const hit = event.target.closest(".chart-day-hit");
+      if (!hit) return;
+      const next = event.relatedTarget && event.relatedTarget.closest ? event.relatedTarget.closest(".chart-day-hit") : null;
+      if (next && root.contains(next)) return;
+      hideOutlookHover(root);
+    });
   }
 
   let initialized = false;
@@ -727,6 +806,7 @@ const DiseaseRiskUI = (() => {
     getMaxRiskDiseaseFromForecast,
     buildFacilityPopupHtml,
     buildOutlookChartHtml,
+    bindOutlookChart,
     bindLogicButtons,
     openDiseaseLogicModal,
     closeDiseaseLogicModal,

@@ -667,11 +667,69 @@ body {
   line-height: 1.5;
 }
 
+.risk-outlook-plot {
+  position: relative;
+}
+
 .pressure-chart {
   display: block;
   width: 100%;
   height: auto;
   margin-top: 0.15rem;
+}
+
+.chart-day-hit {
+  cursor: crosshair;
+}
+
+.chart-day-hit.is-active {
+  fill: rgba(30, 64, 175, 0.12);
+}
+
+.risk-outlook-hover {
+  position: absolute;
+  z-index: 3;
+  min-width: 11.5rem;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid #c7d2fe;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+  pointer-events: none;
+}
+
+.risk-outlook-hover-date {
+  margin: 0 0 4px;
+  color: #1e3a8a;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.risk-outlook-hover ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.risk-outlook-hover li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #1f2937;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.risk-outlook-hover i {
+  width: 0.85rem;
+  height: 0.16rem;
+  border-radius: 99px;
+  flex: 0 0 auto;
+}
+
+.risk-outlook-hover strong {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
 }
 
 .chart-tick {

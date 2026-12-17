@@ -16,6 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let selectedOutlookId = null;
 
   DiseaseRiskUI.init();
+  DiseaseRiskUI.bindOutlookChart(outlookChart);
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
