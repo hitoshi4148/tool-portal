@@ -124,6 +124,75 @@ const WEATHER_ICONS = {
   雨強め: "🌧️",
 };
 
+function sunEventJstHour(dateKey, lat, lon, rising) {
+  const [year, month, day] = String(dateKey).split("-").map(Number);
+  if (!year || !month || !day) {
+    return null;
+  }
+
+  const rad = Math.PI / 180;
+  const zenith = 90.833;
+  const n1 = Math.floor((275 * month) / 9);
+  const n2 = Math.floor((month + 9) / 12);
+  const n3 = 1 + Math.floor((year - 4 * Math.floor(year / 4) + 2) / 3);
+  const dayOfYear = n1 - n2 * n3 + day - 30;
+  const lngHour = lon / 15;
+  const t = rising
+    ? dayOfYear + (6 - lngHour) / 24
+    : dayOfYear + (18 - lngHour) / 24;
+  const meanAnomaly = 0.9856 * t - 3.289;
+  let trueLong =
+    meanAnomaly +
+    1.916 * Math.sin(meanAnomaly * rad) +
+    0.02 * Math.sin(2 * meanAnomaly * rad) +
+    282.634;
+  trueLong = ((trueLong % 360) + 360) % 360;
+  let rightAscension = Math.atan(0.91764 * Math.tan(trueLong * rad)) / rad;
+  rightAscension = ((rightAscension % 360) + 360) % 360;
+  const longQuad = Math.floor(trueLong / 90) * 90;
+  const ascQuad = Math.floor(rightAscension / 90) * 90;
+  rightAscension = (rightAscension + (longQuad - ascQuad)) / 15;
+  const sinDec = 0.39782 * Math.sin(trueLong * rad);
+  const cosDec = Math.cos(Math.asin(sinDec));
+  const cosHour =
+    (Math.cos(zenith * rad) - sinDec * Math.sin(lat * rad)) /
+    (cosDec * Math.cos(lat * rad));
+  if (cosHour > 1 || cosHour < -1) {
+    return null;
+  }
+
+  let hourAngle = rising
+    ? 360 - Math.acos(cosHour) / rad
+    : Math.acos(cosHour) / rad;
+  hourAngle /= 15;
+  const localMean = hourAngle + rightAscension - 0.06571 * t - 6.622;
+  let utcHour = localMean - lngHour;
+  utcHour = ((utcHour % 24) + 24) % 24;
+  return (utcHour + 9) % 24;
+}
+
+function isNightHour(hour, dateKey, lat, lon) {
+  const latitude = Number(lat);
+  const longitude = Number(lon);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+    return hour < 6 || hour >= 18;
+  }
+
+  const sunrise = sunEventJstHour(dateKey, latitude, longitude, true);
+  const sunset = sunEventJstHour(dateKey, latitude, longitude, false);
+  if (sunrise === null || sunset === null) {
+    return hour < 6 || hour >= 18;
+  }
+  return hour < sunrise || hour >= sunset;
+}
+
+function weatherIconForHour(condition, hour, dateKey, lat, lon) {
+  if (condition === "晴れ" && isNightHour(hour, dateKey, lat, lon)) {
+    return "🌙";
+  }
+  return WEATHER_ICONS[condition] || "☁️";
+}
+
 function setCookie(name, value, days = 30) {
   const date = new Date();
   date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
@@ -386,7 +455,7 @@ function sprayStatusIconHtml(status, className, labels = SPRAY_STATUS_LABELS) {
   return `<span class="spray-status-stage spray-status-stage--${file}"><img class="${className}" src="/portal/spray-status/${file}.png?v=20261127v216" alt="${label}" title="${label}" width="81" height="81" loading="lazy">${ground}</span>`;
 }
 
-function renderWeatherWidget(hourly, days, sprayDayStatus = {}) {
+function renderWeatherWidget(hourly, days, sprayDayStatus = {}, lat = "", lon = "") {
   const area = document.getElementById("weather-area");
 
   if (hourly.length === 0) {
@@ -442,7 +511,7 @@ function renderWeatherWidget(hourly, days, sprayDayStatus = {}) {
       <div class="weather-hour-row">`;
 
     rows.forEach((row) => {
-      const hourIcon = WEATHER_ICONS[row.condition] || "☁️";
+      const hourIcon = weatherIconForHour(row.condition, row.hour, row.dateKey, lat, lon);
       html += `<div class="weather-hour-cell">
         <div class="weather-hour-time">${formatHourLabel(row.hour)}</div>
         <div class="weather-hour-icon">${hourIcon}</div>
@@ -578,7 +647,9 @@ async function loadPortalData() {
     renderWeatherWidget(
       data.weather.hourly,
       data.weather.days,
-      data.sprayDayStatus || {}
+      data.sprayDayStatus || {},
+      settings.lat,
+      settings.lon
     );
     renderDiseaseRiskPanels({
       tomorrow: data.diseaseRisk.tomorrow,
