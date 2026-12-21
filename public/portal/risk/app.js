@@ -305,6 +305,9 @@ document.addEventListener("DOMContentLoaded", () => {
           minWidth: 280,
           className: "risk-map-popup",
         });
+        marker.on("popupopen", () => {
+          DiseaseRiskUI.animateRiskScores(popupContent);
+        });
 
         marker.on("click", () => {
           renderOutlook(facility.id, { scroll: true });

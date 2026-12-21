@@ -356,13 +356,75 @@ const DiseaseRiskUI = (() => {
     }
   }
 
+  const riskScoreAnimations = new WeakMap();
+
   function buildRiskValueHtml(risk) {
     const riskValue =
       risk !== null && risk !== undefined && !Number.isNaN(risk) ? Math.round(risk) : null;
-    const color = getRiskColor(risk);
-    return `<div class="disease-risk-item-value" style="background-color: ${color}">
-    ${riskValue !== null ? `${riskValue}%` : "?"}
-  </div>`;
+    if (riskValue === null) {
+      return `<div class="disease-risk-item-value" style="background-color: ${getRiskColor(risk)}">?</div>`;
+    }
+    return `<div class="disease-risk-item-value is-calculating" data-score="${riskValue}">0%</div>`;
+  }
+
+  function paintRiskScore(cell, score) {
+    cell.style.backgroundColor = getRiskColor(score);
+    cell.textContent = `${score}%`;
+  }
+
+  function stopRiskScoreAnimation(container) {
+    const state = riskScoreAnimations.get(container);
+    if (!state) return;
+    window.clearInterval(state.spin);
+    state.timers.forEach((timer) => window.clearTimeout(timer));
+    riskScoreAnimations.delete(container);
+  }
+
+  function settleRiskScore(cell) {
+    paintRiskScore(cell, Number(cell.dataset.score));
+    cell.classList.remove("is-calculating");
+    cell.dataset.settled = "1";
+  }
+
+  function animateRiskScores(container) {
+    if (!container) return;
+    stopRiskScoreAnimation(container);
+    const rows = [...container.querySelectorAll(".disease-risk-item")];
+    const cells = rows.flatMap((row) => [...row.querySelectorAll(".disease-risk-item-value[data-score]")]);
+    if (cells.length === 0) return;
+
+    cells.forEach((cell) => {
+      delete cell.dataset.settled;
+      cell.classList.add("is-calculating");
+    });
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      cells.forEach(settleRiskScore);
+      container.removeAttribute("aria-busy");
+      return;
+    }
+
+    container.setAttribute("aria-busy", "true");
+    const spin = () => {
+      for (const cell of cells) {
+        if (cell.dataset.settled === "1") continue;
+        paintRiskScore(cell, Math.floor(Math.random() * 101));
+      }
+    };
+    spin();
+    const state = { spin: window.setInterval(spin, 55), timers: [] };
+    riskScoreAnimations.set(container, state);
+
+    rows.forEach((row, rowIndex) => {
+      const timer = window.setTimeout(() => {
+        row.querySelectorAll(".disease-risk-item-value[data-score]").forEach(settleRiskScore);
+        if (rowIndex === rows.length - 1) {
+          stopRiskScoreAnimation(container);
+          container.removeAttribute("aria-busy");
+        }
+      }, 780 + rowIndex * 260);
+      state.timers.push(timer);
+    });
   }
 
   function buildCombinedDiseaseRiskPanelHtml(
@@ -435,6 +497,7 @@ const DiseaseRiskUI = (() => {
   function renderDiseaseRiskPanels(container, forecast, options = {}) {
     if (!container) return;
     container.innerHTML = buildForecastPanelHtml(forecast, options);
+    animateRiskScores(container);
   }
 
   function getRiskValues(risks) {
@@ -801,6 +864,7 @@ const DiseaseRiskUI = (() => {
     formatDiseaseTargetLabel,
     buildForecastPanelHtml,
     renderDiseaseRiskPanels,
+    animateRiskScores,
     getMaxRisk,
     getMaxRiskFromForecast,
     getMaxRiskDiseaseFromForecast,
