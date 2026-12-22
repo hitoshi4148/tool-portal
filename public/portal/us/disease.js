@@ -523,6 +523,40 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeGuide();
 });
 
+function diseaseForecastBase() {
+  const host = location.hostname;
+  if (host === "127.0.0.1" || host === "localhost") {
+    return "http://127.0.0.1:8790/";
+  }
+  return "https://turf-disease-forecast.pages.dev/";
+}
+
+function updateDiseaseMoreLink() {
+  const link = document.querySelector("#disease-more-link");
+  if (!link || !window.UsPortalSettings) return;
+
+  const url = new URL(diseaseForecastBase());
+  const place = window.UsPortalSettings.readPlace();
+  const turf = window.UsPortalSettings.readTurf();
+  if (place) {
+    url.searchParams.set("from", "lawnera");
+    url.searchParams.set("lat", String(place.lat));
+    url.searchParams.set("lon", String(place.lon));
+    if (place.placeName) url.searchParams.set("name", place.placeName);
+    if (place.city) url.searchParams.set("city", place.city);
+    if (place.state) url.searchParams.set("state", place.state);
+    if (place.timeZone) url.searchParams.set("timeZone", place.timeZone);
+    if (turf.warmGrass) url.searchParams.set("warmGrass", turf.warmGrass);
+    if (turf.coolGrass) url.searchParams.set("coolGrass", turf.coolGrass);
+    url.searchParams.set("overseed", turf.overseed === "Yes" ? "Yes" : "No");
+  }
+  link.href = url.toString();
+}
+
+updateDiseaseMoreLink();
 loadForecast();
-window.addEventListener("us-portal-settings-saved", loadForecast);
+window.addEventListener("us-portal-settings-saved", () => {
+  updateDiseaseMoreLink();
+  loadForecast();
+});
 })();

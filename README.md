@@ -351,6 +351,11 @@ dashboard の `sprayForecast`（GREEN / YELLOW / RED）から、各日の日本�
 
 ## 変更履歴
 
+### Lawnera v0.2.19（2026-12）
+
+- Turf Disease Forecast の **More details** は、Lawnera に保存した地点・芝種・オーバーシードを渡して開く
+- ローカルでは `http://127.0.0.1:8790/`、本番では `https://turf-disease-forecast.pages.dev/` へ渡す
+
 ### Lawnera v0.2.18（2026-12）
 
 - `/portal/us/` の **i** 説明から We を外し、一人で運営していることが伝わる文にする
