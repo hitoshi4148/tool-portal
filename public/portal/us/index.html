@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N3SCRZ7B"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Trial tools for US golf course turf managers. Start with the 6:00 a.m. turf disease forecast."
+    />
+    <title>Lawnera</title>
+    <link rel="icon" type="image/png" href="/portal/us/lawnera-mark.png" />
+    <link rel="stylesheet" href="/portal/us/style.css" />
+    <link rel="stylesheet" href="/portal/us/weather/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header-inner brand-bar">
+        <h1 class="brand">
+          <img src="/portal/us/lawnera-logo.png" alt="" width="1200" height="425" />
+          <span class="visually-hidden">Lawnera</span>
+        </h1>
+        <div class="about">
+          <button
+            type="button"
+            class="info-mark"
+            id="about-button"
+            aria-expanded="false"
+            aria-controls="about-panel"
+            aria-label="About Lawnera"
+          >
+            i
+          </button>
+          <div id="about-panel" class="about-panel" role="region" aria-label="About Lawnera">
+            <p><strong>What this is.</strong> Lawnera is a trial set of tools for US golf course turf managers.</p>
+            <p><strong>What is open now.</strong> The 48-hour weather forecast is on this page. Tomorrow and the day after at 6:00 a.m. are on the disease card. More details are on the weather page and the turf disease forecast. More tools will be added here in stages.</p>
+            <p><strong>Japanese site.</strong> The Japanese portal stays at turf-tools.jp/portal/.</p>
+          </div>
+        </div>
+        <button type="button" id="turf-settings-open" class="turf-settings-open" aria-label="Your turf settings">
+          Settings
+        </button>
+      </div>
+      <div class="header-copy">
+        <div class="site-header-inner">
+          <p class="lede">
+            Weather-based tools for golf course turf. The 48-hour forecast is below. The Japanese
+            portal is a separate site.
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <p class="trial-banner">
+        Trial. Field reference only. Not a spray recommendation.
+      </p>
+
+      <section class="turf-settings" id="turf-settings" aria-labelledby="turf-settings-heading" hidden>
+        <h2 id="turf-settings-heading">Your turf settings</h2>
+        <form id="turf-settings-form" class="turf-settings-form">
+          <label>
+            Place name
+            <input id="place-name" name="placeName" type="text" maxlength="80" placeholder="Example: Pinehurst No. 2" />
+          </label>
+          <div class="location-form">
+            <label>
+              Latitude
+              <input id="lat" name="lat" type="number" step="0.0001" inputmode="decimal" required />
+            </label>
+            <label>
+              Longitude
+              <input id="lon" name="lon" type="number" step="0.0001" inputmode="decimal" required />
+            </label>
+            <div class="location-actions">
+              <button type="button" id="use-location" class="secondary">Use my location</button>
+            </div>
+          </div>
+          <label>
+            Warm-season grass
+            <select id="warm-grass" name="warmGrass">
+              <option>Unspecified</option>
+              <option>Bermudagrass</option>
+              <option>Zoysiagrass</option>
+              <option>Seashore paspalum</option>
+              <option>St. Augustinegrass</option>
+              <option>Centipedegrass</option>
+            </select>
+          </label>
+          <label>
+            Cool-season grass
+            <select id="cool-grass" name="coolGrass">
+              <option>Unspecified</option>
+              <option>Creeping bentgrass</option>
+              <option>Annual bluegrass</option>
+              <option>Perennial ryegrass</option>
+              <option>Kentucky bluegrass</option>
+              <option>Tall fescue</option>
+              <option>Fine fescue</option>
+            </select>
+          </label>
+          <fieldset class="overseed-field">
+            <legend>Overseed</legend>
+            <div class="choice-row">
+              <label><input type="radio" name="overseed" value="No" checked /> No</label>
+              <label><input type="radio" name="overseed" value="Yes" /> Yes</label>
+            </div>
+          </fieldset>
+          <div class="location-actions">
+            <button type="submit" class="primary">Save settings</button>
+            <button type="button" id="cancel-settings" class="secondary" hidden>Cancel</button>
+          </div>
+          <p id="location-status" class="location-status" role="status"></p>
+          <p id="location-error" class="location-error" hidden></p>
+          <section id="dev-location" class="dev-location" hidden>
+            <h3>Developer test location</h3>
+            <p>Fills a US point when this device is outside NWS coverage. Save settings to keep it.</p>
+            <label>
+              Test point
+              <select id="dev-place">
+                <option value="">Select a US test point</option>
+                <option value="augusta">Augusta, GA</option>
+                <option value="pinehurst">Pinehurst, NC</option>
+                <option value="scottsdale">Scottsdale, AZ</option>
+                <option value="chicago">Chicago, IL</option>
+                <option value="seattle">Seattle, WA</option>
+              </select>
+            </label>
+            <button type="button" id="dev-save" class="secondary">Use this test point</button>
+          </section>
+        </form>
+      </section>
+
+      <section class="weather-section" aria-labelledby="weather-heading">
+        <div class="weather-section-head">
+          <h2 id="weather-heading">48-Hour Weather</h2>
+          <a class="weather-more-link" href="/portal/us/weather/">More details</a>
+        </div>
+        <p id="place-status" class="place-status" role="status"></p>
+        <p id="place-missing" class="place-missing" hidden>
+          Save your turf settings to see the forecast for this course.
+        </p>
+        <p id="weather-error" class="weather-error" hidden></p>
+        <p id="weather-loading" class="weather-loading" hidden>Loading the National Weather Service forecast…</p>
+        <section id="weather-result" class="weather-result" hidden aria-live="polite"></section>
+      </section>
+
+      <section class="disease-section" aria-labelledby="disease-heading">
+        <div class="disease-section-head">
+          <h2 id="disease-heading">Turf Disease Forecast</h2>
+          <a
+            class="weather-more-link"
+            href="https://turf-disease-forecast.pages.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            More details
+          </a>
+        </div>
+        <p id="disease-missing" class="place-missing" hidden>
+          Save your turf settings to see tomorrow and the day after at 6:00 a.m.
+        </p>
+        <p id="disease-turf-missing" class="place-missing" hidden>
+          Choose a warm-season or cool-season grass in Settings to see the disease forecast.
+        </p>
+        <p id="disease-error" class="weather-error" hidden></p>
+        <p id="disease-loading" class="weather-loading" hidden>
+          Loading the 6:00 a.m. disease forecast…
+        </p>
+        <section id="disease-result" class="disease-result" hidden aria-live="polite"></section>
+      </section>
+
+      <div id="disease-guide" class="disease-guide" hidden>
+        <div class="disease-guide-backdrop" data-close-guide></div>
+        <div class="disease-guide-panel" role="dialog" aria-modal="true" aria-labelledby="disease-guide-title">
+          <header class="disease-guide-header">
+            <h2 id="disease-guide-title"></h2>
+            <button type="button" class="disease-guide-close" data-close-guide aria-label="Close">×</button>
+          </header>
+          <div id="disease-guide-body" class="disease-guide-body"></div>
+        </div>
+      </div>
+
+      <footer class="site-footer">
+        <a
+          href="https://www.turf-tools.jp/"
+          class="footer-gp-link"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img
+            src="/portal/grow-and-progress-logo.png?v=2"
+            alt=""
+            class="footer-gp-logo"
+            width="72"
+            height="72"
+          />
+          <span class="footer-gp-name">Growth &amp; Progress</span>
+          <span class="footer-gp-ja">グロウアンドプログレス</span>
+        </a>
+        <p class="footer-version">Version 0.2.11</p>
+      </footer>
+    </main>
+    <script src="/portal/us/settings.js"></script>
+    <script src="/portal/us/app.js"></script>
+    <script src="/portal/us/location.js"></script>
+    <script src="/portal/us/weather/app.js"></script>
+    <script src="/portal/us/disease.js"></script>
+  </body>
+</html>

@@ -1,0 +1,736 @@
+/* US portal baseline: paper ground, fairway header, quiet trial line, tool first. */
+:root {
+  --us-paper: #f3efe6;
+  --us-ink: #1c241c;
+  --us-muted: #4d5a4d;
+  --us-fairway: #163d2a;
+  --us-fairway-text: #f6f3eb;
+  --us-green: #1f6b45;
+  --us-card: #fffdf8;
+  --us-line: #ddd4c6;
+  --us-trial-bg: #efe6d2;
+  --us-trial-ink: #5c4a28;
+  --us-trial-edge: #8a6a32;
+  color: var(--us-ink);
+  background: var(--us-paper);
+  font-family: "Segoe UI", sans-serif;
+  line-height: 1.45;
+}
+
+body {
+  margin: 0;
+}
+
+.site-header {
+  background: var(--us-paper);
+  color: var(--us-ink);
+}
+
+.site-header-inner,
+main {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+.site-header-inner {
+  padding-top: 0.9rem;
+  padding-bottom: 0.95rem;
+}
+
+.brand-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.6rem;
+}
+
+.brand,
+.brand-home {
+  flex: 0 1 auto;
+  width: min(100%, 19.5rem);
+  margin: 0;
+  line-height: 0;
+}
+
+.brand-home {
+  text-decoration: none;
+}
+
+.brand img,
+.brand-home img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.header-copy {
+  background: var(--us-fairway);
+  color: var(--us-fairway-text);
+}
+
+.brand-bar .about {
+  display: contents;
+}
+
+.brand-bar .info-mark {
+  border-color: var(--us-green);
+  color: var(--us-fairway);
+}
+
+.brand-bar .about-panel {
+  flex: 1 0 100%;
+}
+
+.turf-settings-open {
+  margin-left: auto;
+  padding: 0.28rem 0.55rem;
+  border: 1px solid var(--us-line);
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--us-fairway);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+main {
+  padding-top: 0.85rem;
+  padding-bottom: 1.75rem;
+}
+
+.site-header h1 {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.about.is-open {
+  flex: 1 0 100%;
+}
+
+.about {
+  position: static;
+}
+
+.info-mark {
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0;
+  border: 1px solid #d7e6db;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--us-fairway-text);
+  font-size: 0.78rem;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.about-panel {
+  display: none;
+  width: 100%;
+  margin-top: 0.55rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--us-line);
+  border-radius: 0.55rem;
+  background: var(--us-card);
+  color: var(--us-ink);
+  font-size: 0.84rem;
+}
+
+.about-panel p {
+  margin: 0;
+}
+
+.about-panel p + p {
+  margin-top: 0.45rem;
+}
+
+.about.is-open .about-panel {
+  display: block;
+}
+
+.lede {
+  margin: 0.55rem 0 0;
+  max-width: 36rem;
+  color: #e4ece6;
+  font-size: 0.95rem;
+}
+
+.trial-banner {
+  margin: 0;
+  padding: 0.22rem 0 0.22rem 0.55rem;
+  border-left: 3px solid var(--us-trial-edge);
+  background: transparent;
+  color: var(--us-trial-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.turf-settings,
+.dev-location {
+  margin-top: 0.85rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--us-line);
+  border-radius: 0.7rem;
+  background: var(--us-card);
+}
+
+.dev-location {
+  margin-top: 0.75rem;
+}
+
+.turf-settings h2,
+.dev-location h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.location-status,
+.dev-location p {
+  margin: 0 0 0.65rem;
+  color: var(--us-muted);
+  font-size: 0.86rem;
+}
+
+.turf-settings-form,
+.location-form,
+.dev-location label {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.turf-settings[hidden] {
+  display: none;
+}
+
+.location-form {
+  grid-template-columns: 1fr 1fr;
+}
+
+.turf-settings-form label,
+.location-form label,
+.dev-location label,
+.overseed-field legend {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.turf-settings-form input[type="text"],
+.turf-settings-form input[type="number"],
+.turf-settings-form select,
+.dev-location select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--us-line);
+  border-radius: 0.4rem;
+  font: inherit;
+  font-weight: 400;
+}
+
+.overseed-field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.choice-row label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 400;
+}
+
+.location-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.location-actions button,
+.dev-location button {
+  padding: 0.45rem 0.8rem;
+  border-radius: 0.4rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.location-actions .primary {
+  border: 1px solid var(--us-green);
+  background: var(--us-green);
+  color: #fff;
+}
+
+.location-actions .secondary,
+.dev-location .secondary {
+  border: 1px solid var(--us-green);
+  background: #fff;
+  color: var(--us-green);
+}
+
+.location-error {
+  margin: 0.55rem 0 0;
+  color: #8a2b2b;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.dev-location {
+  border-style: dashed;
+}
+
+.dev-location button {
+  margin-top: 0.65rem;
+}
+
+.disease-section {
+  margin-top: 0.85rem;
+}
+
+.disease-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.disease-section h2 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.disease-missing[hidden],
+.disease-turf-missing[hidden],
+.disease-error[hidden],
+.disease-loading[hidden],
+.disease-result[hidden],
+#disease-missing[hidden],
+#disease-turf-missing[hidden],
+#disease-error[hidden],
+#disease-loading[hidden],
+#disease-result[hidden] {
+  display: none;
+}
+
+.disease-result {
+  margin-top: 0.7rem;
+}
+
+.disease-card {
+  padding: 0.75rem 0.8rem 0.85rem;
+  border: 1px solid var(--us-line);
+  border-top: 4px solid var(--us-green);
+  border-radius: 0.7rem;
+  background: var(--us-card);
+}
+
+.disease-greens {
+  margin: 0 0 0.55rem;
+  color: var(--us-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.disease-table-head,
+.disease-day-weather,
+.disease-row {
+  display: grid;
+  grid-template-columns: 1fr 6.1rem 6.1rem;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.disease-table-head {
+  margin-bottom: 0.2rem;
+  color: var(--us-green);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.disease-table-head span {
+  display: grid;
+  gap: 0.08rem;
+}
+
+.disease-table-head small {
+  color: var(--us-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.disease-day-weather {
+  margin-bottom: 0.45rem;
+  color: var(--us-muted);
+  font-size: 0.68rem;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.disease-row {
+  padding: 0.38rem 0.15rem;
+  border-top: 1px solid var(--us-line);
+  align-items: start;
+}
+
+.disease-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.28rem 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.disease-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+}
+
+.disease-info-btn,
+.disease-logic-btn {
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.disease-info-btn {
+  border: 1px solid #b7d7c4;
+  background: #eef7f1;
+  color: #1f6b45;
+}
+
+.disease-logic-btn {
+  border: 1px solid #c9d4c4;
+  background: #f4f1e8;
+  color: #3d4a3d;
+}
+
+.disease-info-btn:hover,
+.disease-info-btn:focus-visible {
+  background: #dceee3;
+}
+
+.disease-logic-btn:hover,
+.disease-logic-btn:focus-visible {
+  background: #ebe4d4;
+}
+
+.disease-score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  border-radius: 0.4rem;
+  background: #8a9188;
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.disease-score.is-calculating {
+  letter-spacing: 0.01em;
+}
+
+.disease-score.is-missing {
+  background: #8a9188;
+}
+
+.disease-empty,
+.disease-note {
+  margin: 0.55rem 0 0;
+  color: var(--us-muted);
+  font-size: 0.76rem;
+}
+
+body.disease-guide-open {
+  overflow: hidden;
+}
+
+.disease-guide[hidden] {
+  display: none;
+}
+
+.disease-guide {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.disease-guide-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(28, 36, 28, 0.45);
+}
+
+.disease-guide-panel {
+  position: relative;
+  width: min(40rem, 100%);
+  max-height: min(36rem, calc(100vh - 2rem));
+  display: flex;
+  flex-direction: column;
+  border-radius: 0.8rem;
+  background: var(--us-card);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+}
+
+.disease-guide-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 0.95rem 0.4rem;
+}
+
+.disease-guide-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.disease-guide-close {
+  border: 0;
+  background: transparent;
+  color: var(--us-ink);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.disease-guide-body {
+  overflow: auto;
+  padding: 0.2rem 0.95rem 1rem;
+  color: #243024;
+  font-size: 0.92rem;
+}
+
+.disease-guide-layout {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.disease-guide-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  background: #eef3ee;
+}
+
+.disease-guide-section {
+  margin: 0 0 0.75rem;
+}
+
+.disease-guide-section h3,
+.disease-guide-body h3 {
+  margin: 0 0 0.3rem;
+  color: var(--us-green);
+  font-size: 0.86rem;
+}
+
+.disease-guide-section p,
+.disease-guide-lead,
+.disease-guide-formula {
+  margin: 0;
+}
+
+.disease-guide-formula {
+  margin: 0.45rem 0 0.7rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.4rem;
+  background: #f4f1e8;
+  font-size: 0.84rem;
+}
+
+.disease-guide-steps,
+.disease-guide-colors {
+  margin: 0 0 0.7rem;
+  padding-left: 1.15rem;
+}
+
+.disease-guide-colors {
+  list-style: none;
+  padding-left: 0;
+}
+
+.disease-guide-colors li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.18rem 0;
+}
+
+.disease-guide-colors i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+}
+
+.disease-guide-note {
+  margin: 0.45rem 0 0;
+  color: var(--us-muted);
+  font-size: 0.78rem;
+}
+
+@media (min-width: 640px) {
+  .disease-guide-layout {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+  }
+}
+
+.tool-list {
+  margin-top: 0.85rem;
+}
+
+.tool-list h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+
+.tool-list .tool-card + .tool-card {
+  margin-top: 0.65rem;
+}
+
+.tool-card {
+  display: grid;
+  gap: 0.28rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--us-line);
+  border-top: 4px solid var(--us-green);
+  border-radius: 0.7rem;
+  background: var(--us-card);
+  color: inherit;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(28, 36, 28, 0.06);
+}
+
+.tool-card:hover,
+.tool-card:focus-visible {
+  border-color: var(--us-green);
+  border-top-color: var(--us-green);
+}
+
+.tool-kicker {
+  color: var(--us-green);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.tool-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.tool-copy {
+  color: #314031;
+  font-size: 0.92rem;
+}
+
+.tool-action {
+  margin-top: 0.35rem;
+  color: var(--us-green);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.site-footer {
+  margin-top: 1.35rem;
+  text-align: center;
+}
+
+.footer-gp-link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.footer-gp-logo {
+  display: block;
+}
+
+.footer-gp-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.footer-gp-ja {
+  color: var(--us-muted);
+  font-size: 0.78rem;
+}
+
+.footer-version {
+  margin: 0.55rem 0 0;
+  color: #6a7368;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 640px) {
+  .site-header-inner,
+  main {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .site-header-inner {
+    padding-top: 1rem;
+    padding-bottom: 0.95rem;
+  }
+
+  .location-form {
+    grid-template-columns: 1fr;
+  }
+
+  .brand {
+    width: min(calc(100% - 7.6rem), 14rem);
+  }
+}

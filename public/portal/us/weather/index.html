@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N3SCRZ7B"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="48-hour National Weather Service forecast for a US golf course point."
+    />
+    <title>48-Hour Weather · Lawnera</title>
+    <link rel="icon" type="image/png" href="/portal/us/lawnera-mark.png" />
+    <link rel="stylesheet" href="/portal/us/style.css" />
+    <link rel="stylesheet" href="/portal/us/weather/style.css" />
+  </head>
+  <body class="weather-detail">
+    <header class="site-header">
+      <div class="site-header-inner weather-header-inner brand-bar">
+        <a class="brand-home" href="/portal/us/" aria-label="Lawnera">
+          <img src="/portal/us/lawnera-logo.png" alt="" width="1200" height="425" />
+        </a>
+      </div>
+      <div class="header-copy">
+        <div class="site-header-inner weather-header-inner">
+        <div class="title-row">
+          <h1>48-Hour Weather</h1>
+          <div class="about">
+            <button
+              type="button"
+              class="info-mark"
+              id="about-button"
+              aria-expanded="false"
+              aria-controls="about-panel"
+              aria-label="About this forecast"
+            >
+              i
+            </button>
+            <div id="about-panel" class="about-panel" role="region" aria-label="About this forecast">
+              <p><strong>What this is.</strong> The next 48 hours from the National Weather Service, in local time, with the hourly forecast text and humidity.</p>
+              <p><strong>Units.</strong> Temperature is Fahrenheit. Wind is miles per hour. Rain is the chance of precipitation. Humidity is relative humidity.</p>
+              <p><strong>Place.</strong> The forecast is for the point you save in this browser.</p>
+            </div>
+          </div>
+        </div>
+        <p class="lede">Hourly forecast for the course point. Times follow the local clock at that point.</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="weather-main">
+      <p class="trial-banner">Trial. Field reference only. Not a spray recommendation.</p>
+
+      <p id="place-status" class="place-status" role="status"></p>
+      <p id="place-missing" class="place-missing" hidden>
+        Set your turf settings on <a href="/portal/us/">Lawnera</a> first. The weather uses that saved point.
+      </p>
+      <p id="weather-error" class="weather-error" hidden></p>
+      <p id="weather-loading" class="weather-loading" hidden>Loading the National Weather Service forecast…</p>
+
+      <section id="weather-result" class="weather-result" hidden aria-live="polite"></section>
+
+      <footer class="site-footer">
+        <p class="weather-credit">
+          Forecast hours come from the
+          <a href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer">National Weather Service</a>.
+        </p>
+        <a
+          href="https://www.turf-tools.jp/"
+          class="footer-gp-link"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img
+            src="/portal/grow-and-progress-logo.png?v=2"
+            alt=""
+            class="footer-gp-logo"
+            width="72"
+            height="72"
+          />
+          <span class="footer-gp-name">Growth &amp; Progress</span>
+          <span class="footer-gp-ja">グロウアンドプログレス</span>
+        </a>
+        <p class="footer-version">Version 0.2.11</p>
+      </footer>
+    </main>
+    <script src="/portal/us/settings.js"></script>
+    <script src="/portal/us/app.js"></script>
+    <script src="/portal/us/weather/app.js"></script>
+  </body>
+</html>

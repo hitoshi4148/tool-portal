@@ -2,7 +2,7 @@
 
 芝管理ツールを集約するポータルサイト（Cloudflare Pages + Functions）。
 
-**現在のバージョン: v1.11.4**
+**現在のバージョン: v1.11.5**
 
 ## 本番 URL
 
@@ -13,6 +13,7 @@
 | https://www.turf-tools.jp/portal/rac/ | 楽RAC農薬ローテ（本番） |
 | https://www.turf-tools.jp/portal/risk/ | 病害リスク予報（本番） |
 | https://www.turf-tools.jp/portal/turfpool/ | 芝しごと・ターフプール（本番） |
+| https://www.turf-tools.jp/portal/us/ | Lawnera（米国版ポータル・試験運用） |
 | https://www.turf-tools.jp/aihelpdesk/ | 芝しごと・AI相談室（別 Worker・同一ホスト） |
 | https://tool-portal-9y2.pages.dev/portal/ | Pages 直接 URL（検証・フォールバック用） |
 
@@ -26,6 +27,7 @@ Wix ホームページ（https://www.turf-tools.jp/）は DNS 経由で従来ど
 | パス | 内容 |
 |------|------|
 | `/portal/` | 芝しごとポータル TOP |
+| `/portal/us/` | Lawnera（米国版ポータル。48時間天気と病害予報。試験運用） |
 | `/portal/spray/` | ピンポイント天気で芝しごと |
 | `/portal/rac/` | 楽RAC農薬ローテ（D1 農薬検索 API・案A UI） |
 | `/portal/api/pesticides/*` | 農薬検索 API（presets / search / 詳細 / ローテ） |
@@ -76,7 +78,7 @@ Wix ホームページ（https://www.turf-tools.jp/）は DNS 経由で従来ど
 └───────────────────────────────────┘
 [芝しごとシリーズ（2列カードグリッド）]
 [PR | ブログ | YouTube バナー（3列）]
-[フッター: 気象クレジット / グロウアンドプログレス / v1.11.4]
+[フッター: 気象クレジット / グロウアンドプログレス / v1.11.5]
 ```
 
 | 機能 | 説明 |
@@ -284,6 +286,7 @@ Google Cloud Console で OAuth 同意画面を **Testing** のまま運用し、
 | 積算温度追跡マップ | マップ | 積算温度による病害、雑草、害虫発生や生育予察を地図上にアニメーション表示 |
 | 温量指数気候区分マップ | マップ | 1981-2025の温量指数による気候区分の変化を地図上にアニメーション表示。地域によって育成しやすい芝種選択を支援 |
 | クレームサバイバル | その他 | 選手と上司の板挟みで日々芝管理を行うグリーンキーパーのゲーム。絶対に勝てないのがポイント |
+| Lawnera | 米国版ポータル | 同一サイト `/portal/us/` へリンク。芝しごとポータルの米国版。まだ試験運用中 |
 
 カテゴリラベルを非表示にする場合は `.series-section--no-category` クラスを `series-section` に追加します。
 
@@ -347,6 +350,11 @@ dashboard の `sprayForecast`（GREEN / YELLOW / RED）から、各日の日本�
 略称（例: ○○CC）は「施設名の略称」から追加する。保存せず、その画面を開いている間だけ有効。施設名が空のときはリンクを出さず、「設定で施設名を入れてください」と出す。ニュースと施設の評判の高さは同じで、はみ出した一覧は枠の中でスクロールする。
 
 ## 変更履歴
+
+### ポータル TOP v1.11.5（2026-12）
+
+- 芝しごとシリーズの最後に、米国版ポータル Lawnera（`/portal/us/`）を追加。説明は「芝しごとポータルの米国版です。まだ試験運用中ですので、よろしくお願いします。」
+- `/portal/us/` を本番公開。48時間天気と病害予報は NWS からポータル内で計算する
 
 ### ポータル TOP v1.11.4 / ピンポイント天気 v1.1.6（2026-12）
 
@@ -1005,6 +1013,7 @@ tool-portal/
 │       ├── portal-title-logo.png # タイトル PNG ロゴ
 │       ├── banner_*.png / bloglink.png / youtubelink.png
 │       ├── spray/                # ピンポイント天気 UI
+│       ├── us/                   # Lawnera（米国版ポータル）
 │       ├── rac/                  # 楽RAC農薬ローテ（D1 API・案A UI）
 │       ├── risk/                 # 病害リスク予報（Leaflet 地図）
 │       └── disease-risk-ui.js    # 病害リスク表示・判定ロジック（TOP/risk 共有）
@@ -1024,7 +1033,8 @@ tool-portal/
 │   │       ├── search.ts
 │   │       ├── presets.ts
 │   │       └── [regNo]/...
-│   └── spray/api/forecast.ts
+│   ├── spray/api/forecast.ts
+│   └── us/                       # Lawnera API（NWS 地点・48時間天気・病害予報）
 ├── src/
 │   ├── portal/fetch-dashboard.ts
 │   ├── pesticides/               # 作物ルール・検索ロジック

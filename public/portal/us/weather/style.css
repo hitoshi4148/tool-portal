@@ -1,0 +1,243 @@
+.weather-header-inner,
+.weather-main {
+  max-width: 72rem;
+}
+
+.weather-section {
+  margin-top: 0.85rem;
+}
+
+.weather-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.weather-section h2 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.weather-more-link {
+  flex-shrink: 0;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid var(--us-green);
+  border-radius: 999px;
+  color: var(--us-green);
+  background: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.weather-more-link:hover,
+.weather-more-link:focus-visible {
+  background: var(--us-green);
+  color: #fff;
+}
+
+.back-link {
+  margin: 0 0 0.45rem;
+  font-size: 0.86rem;
+}
+
+.back-link a {
+  color: #d7e6db;
+  text-decoration: none;
+}
+
+.back-link a:hover,
+.back-link a:focus-visible {
+  text-decoration: underline;
+}
+
+.place-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem 0.85rem;
+  margin-top: 0.85rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--us-line);
+  border-radius: 0.7rem;
+  background: var(--us-card);
+}
+
+.place-form label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.place-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--us-line);
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
+.place-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.place-actions button {
+  padding: 0.45rem 0.8rem;
+  border-radius: 0.4rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.place-actions .primary {
+  border: 1px solid var(--us-green);
+  background: var(--us-green);
+  color: #fff;
+}
+
+.place-actions .secondary {
+  border: 1px solid var(--us-green);
+  background: #fff;
+  color: var(--us-green);
+}
+
+.place-status,
+.place-missing,
+.weather-loading,
+.weather-credit {
+  margin: 0.7rem 0 0;
+  color: var(--us-muted);
+  font-size: 0.86rem;
+}
+
+.place-missing a {
+  color: var(--us-green);
+  font-weight: 700;
+}
+
+.weather-error {
+  margin: 0.7rem 0 0;
+  color: #8a2b2b;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.weather-result {
+  margin-top: 0.9rem;
+}
+
+.weather-place {
+  margin: 0 0 0.7rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.weather-day-strip,
+.weather-scroll {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+}
+
+.weather-day-strip {
+  flex-wrap: wrap;
+  margin-top: 0.55rem;
+  overflow: visible;
+}
+
+.weather-day-chip {
+  flex: 1 1 18rem;
+  max-width: 100%;
+  padding: 0.28rem 0.55rem;
+  border: 1px solid var(--us-line);
+  border-radius: 0.55rem;
+  background: var(--us-card);
+  color: var(--us-muted);
+  font-size: 0.76rem;
+  white-space: normal;
+}
+
+.weather-day-chip strong {
+  color: var(--us-ink);
+}
+
+.weather-scroll {
+  margin-top: 0.55rem;
+  padding: 0.7rem 0.75rem 0.85rem;
+  border: 1px solid var(--us-line);
+  border-radius: 0.7rem;
+  background: var(--us-card);
+}
+
+.weather-hour {
+  flex: 0 0 5.6rem;
+  padding: 0.4rem 0.3rem 0.5rem;
+  border: 1px solid var(--us-line);
+  border-radius: 0.5rem;
+  background: #fff;
+  text-align: center;
+}
+
+.weather-hour.is-day-start {
+  border-color: var(--us-green);
+}
+
+.weather-hour-day {
+  margin: 0;
+  min-height: 1.1em;
+  color: var(--us-green);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.weather-hour-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  margin: 0.28rem auto 0.05rem;
+}
+
+.weather-hour-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.weather-hour-time,
+.weather-hour-meta,
+.weather-hour-rain,
+.weather-hour-humidity {
+  margin: 0;
+  color: var(--us-muted);
+  font-size: 0.74rem;
+}
+
+.weather-hour-detail {
+  flex-basis: 6.4rem;
+}
+
+.weather-hour-temp {
+  margin: 0.2rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.weather-hour-forecast {
+  margin: 0.15rem 0 0;
+  min-height: 2.1em;
+  font-size: 0.7rem;
+  line-height: 1.2;
+}
+
+@media (max-width: 640px) {
+  .place-form {
+    grid-template-columns: 1fr;
+  }
+}
