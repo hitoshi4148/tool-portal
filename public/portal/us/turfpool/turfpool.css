@@ -1,0 +1,610 @@
+.turfpool-section {
+  margin-top: 0.85rem;
+}
+
+.turfpool-section h2 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.turfpool-lead,
+.turfpool-privacy,
+.turfpool-status {
+  margin: 0.35rem 0 0;
+  color: var(--us-muted);
+  font-size: 0.82rem;
+}
+
+.turfpool-privacy {
+  font-size: 0.78rem;
+}
+
+.turfpool-card {
+  margin-top: 0.7rem;
+  padding: 0.75rem 0.8rem 0.9rem;
+  border: 1px solid var(--us-line);
+  border-top: 4px solid var(--us-green);
+  border-radius: 0.7rem;
+  background: var(--us-card);
+}
+
+.turfpool-mode {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 0.7rem;
+  padding: 0;
+  border: 0;
+}
+
+.turfpool-mode legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.turfpool-mode-switch {
+  display: inline-flex;
+  padding: 0.15rem;
+  border: 1px solid var(--us-line);
+  border-radius: 0.45rem;
+  background: #f4f1e8;
+}
+
+.turfpool-mode-option {
+  position: relative;
+  display: inline-flex;
+  min-width: 5.4rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.32rem 0.7rem;
+  border-radius: 0.32rem;
+  color: var(--us-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.turfpool-mode-option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.turfpool-mode-option:has(input:checked) {
+  background: var(--us-green);
+  color: #fff;
+}
+
+.turfpool-mode-option:has(input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.turfpool-lawn {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 3px solid #fffdf8;
+  border-radius: 0.55rem;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 28%),
+    linear-gradient(180deg, #2f7a4a, #1a4d30);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.turfpool-lawn::before {
+  content: "";
+  position: absolute;
+  inset: 10%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.38);
+  pointer-events: none;
+}
+
+.turfpool-marker {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  width: 5.4rem;
+  transform: translate(-50%, -50%);
+  flex-direction: column;
+  align-items: center;
+  gap: 0.18rem;
+}
+
+.turfpool-lawn.is-nine .turfpool-marker {
+  width: 3.7rem;
+  gap: 0.1rem;
+}
+
+.turfpool-lawn.is-nine .turfpool-marker-label {
+  font-size: 0.55rem;
+  padding: 0.04rem 0.22rem;
+}
+
+.turfpool-lawn.is-nine .turfpool-preview {
+  width: 2.15rem;
+  height: 2.15rem;
+}
+
+.turfpool-spots {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+}
+
+.turfpool-spot {
+  display: grid;
+  grid-template-columns: 2.7rem minmax(0, 1fr) auto;
+  gap: 0.55rem;
+  align-items: center;
+  padding: 0.4rem 0.15rem;
+  border-top: 1px solid var(--us-line);
+}
+
+.turfpool-spot-name {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.turfpool-marker-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  max-width: 100%;
+  padding: 0.08rem 0.32rem;
+  border-radius: 0.25rem;
+  background: rgba(16, 32, 22, 0.62);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.turfpool-sample-badge {
+  padding: 0 0.22rem;
+  border-radius: 0.2rem;
+  background: #e6c56a;
+  color: #3d3114;
+  font-size: 0.55rem;
+}
+
+.turfpool-preview {
+  position: relative;
+  width: 2.7rem;
+  height: 2.7rem;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: rgba(16, 32, 22, 0.7);
+}
+
+.turfpool-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.turfpool-busy,
+.turfpool-check {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 0.58rem;
+  font-weight: 700;
+}
+
+.turfpool-busy {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.turfpool-check {
+  inset: auto -0.1rem -0.1rem auto;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  background: #1f6b45;
+  font-size: 0.62rem;
+}
+
+.turfpool-marker-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.22rem;
+  width: 6.4rem;
+}
+
+.turfpool-take,
+.turfpool-file,
+.turfpool-open,
+.turfpool-camera-shot,
+.turfpool-camera-cancel {
+  font: inherit;
+  cursor: pointer;
+}
+
+.turfpool-take,
+.turfpool-file {
+  display: block;
+  padding: 0.28rem 0.4rem;
+  border-radius: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.turfpool-take {
+  border: 1px solid #d7e6db;
+  background: #f6f3eb;
+  color: var(--us-fairway);
+}
+
+.turfpool-file {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #c9d4c4;
+  background: #fff;
+  color: var(--us-green);
+}
+
+.turfpool-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.turfpool-take:disabled,
+.turfpool-file:has(input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.turfpool-metrics {
+  width: 100%;
+  color: var(--us-ink);
+  font-size: 0.72rem;
+}
+
+.turfpool-metrics summary {
+  cursor: pointer;
+  color: var(--us-green);
+  font-weight: 700;
+}
+
+.turfpool-metrics dl {
+  margin: 0.2rem 0 0;
+  padding: 0.3rem 0.35rem;
+  border-radius: 0.3rem;
+  background: #f4f1e8;
+}
+
+.turfpool-metrics dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.turfpool-metrics dt {
+  color: var(--us-muted);
+}
+
+.turfpool-metrics dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.turfpool-error {
+  margin: 0.2rem 0 0;
+  color: #8a2b2b;
+  font-size: 0.72rem;
+}
+
+.turfpool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+
+.turfpool-open {
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--us-green);
+  border-radius: 0.4rem;
+  background: var(--us-green);
+  color: #fff;
+  font-weight: 700;
+}
+
+.turfpool-open:disabled {
+  border-color: #b7c0b4;
+  background: #d7ddd4;
+  color: #5d675c;
+  cursor: not-allowed;
+}
+
+.turfpool-pool {
+  margin-top: 0.85rem;
+}
+
+.turfpool-pool[hidden],
+.turfpool-camera[hidden] {
+  display: none;
+}
+
+.turfpool-pool-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.turfpool-pool h3 {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.turfpool-metric {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--us-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.turfpool-metric select {
+  padding: 0.28rem 0.4rem;
+  border: 1px solid var(--us-line);
+  border-radius: 0.35rem;
+  background: #fff;
+  font: inherit;
+  font-weight: 400;
+}
+
+.turfpool-pool-note {
+  margin: 0.4rem 0 0.55rem;
+  color: var(--us-muted);
+  font-size: 0.78rem;
+}
+
+.turfpool-stage-wrap {
+  position: relative;
+  width: 100%;
+  min-height: 18rem;
+  overflow: hidden;
+  border: 1px solid #2a4a36;
+  border-radius: 0.55rem;
+  background: #163d2a;
+}
+
+.turfpool-stage,
+.turfpool-canvas {
+  display: block;
+  width: 100%;
+  height: 18rem;
+}
+
+.turfpool-legend {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  width: 6.4rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.18rem;
+  padding: 0.4rem 0.4rem 0.45rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.4rem;
+  background: rgba(16, 32, 22, 0.82);
+  color: #f6f3eb;
+  font-size: 0.62rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.turfpool-legend-bar {
+  width: 0.85rem;
+  height: 5.4rem;
+  border-radius: 0.2rem;
+  background: linear-gradient(to top, #dc2626, #facc15 50%, #06b6d4);
+}
+
+.turfpool-legend-high {
+  color: #9be7f5;
+  font-variant-numeric: tabular-nums;
+}
+
+.turfpool-legend-low {
+  color: #f3b4b4;
+  font-variant-numeric: tabular-nums;
+}
+
+.turfpool-legend-note {
+  color: #c5d2c6;
+  line-height: 1.25;
+}
+
+.turfpool-guide {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+
+.turfpool-guide-card {
+  padding: 0.55rem 0.6rem 0.65rem;
+  border: 1px solid var(--us-line);
+  border-radius: 0.5rem;
+  background: #fffdf8;
+}
+
+.turfpool-guide-card h4 {
+  margin: 0 0 0.3rem;
+  color: var(--us-green);
+  font-size: 0.8rem;
+}
+
+.turfpool-guide-card p {
+  margin: 0;
+  color: #314031;
+  font-size: 0.76rem;
+}
+
+.turfpool-guide-card p + p {
+  margin-top: 0.35rem;
+}
+
+.turfpool-guide-logic {
+  color: var(--us-muted);
+  font-size: 0.72rem;
+}
+
+.turfpool-camera {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: #101610;
+  color: #f6f3eb;
+}
+
+.turfpool-camera-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.7rem 0.85rem;
+}
+
+.turfpool-camera-bar p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.turfpool-camera-cancel {
+  padding: 0.28rem 0.55rem;
+  border: 1px solid #8aa08c;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: #f6f3eb;
+}
+
+.turfpool-camera-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #000;
+}
+
+.turfpool-camera-view video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.turfpool-camera-status {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.8rem;
+  left: 0.8rem;
+  margin: 0;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.4rem;
+  background: rgba(16, 32, 22, 0.78);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.turfpool-camera-foot {
+  padding: 0.85rem;
+  text-align: center;
+}
+
+.turfpool-camera-shot {
+  width: 3.4rem;
+  height: 3.4rem;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--us-green);
+  color: #fff;
+  font-size: 1.1rem;
+}
+
+.turfpool-camera-shot:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+body.turfpool-camera-open {
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .turfpool-marker {
+    width: 4.8rem;
+  }
+
+  .turfpool-preview {
+    width: 2.35rem;
+    height: 2.35rem;
+  }
+
+  .turfpool-lawn.is-nine .turfpool-marker {
+    width: 3.15rem;
+  }
+
+  .turfpool-lawn.is-nine .turfpool-preview {
+    width: 1.85rem;
+    height: 1.85rem;
+  }
+
+  .turfpool-lawn.is-nine .turfpool-sample-badge {
+    display: none;
+  }
+
+  .turfpool-spot {
+    grid-template-columns: 2.35rem minmax(0, 1fr);
+  }
+
+  .turfpool-marker-actions {
+    grid-column: 1 / -1;
+    width: 100%;
+    flex-direction: row;
+  }
+
+  .turfpool-take,
+  .turfpool-file {
+    flex: 1;
+  }
+
+  .turfpool-stage,
+  .turfpool-canvas {
+    height: 16rem;
+  }
+
+  .turfpool-legend {
+    width: 5.4rem;
+    padding: 0.3rem;
+  }
+
+  .turfpool-legend-bar {
+    height: 4.2rem;
+  }
+}

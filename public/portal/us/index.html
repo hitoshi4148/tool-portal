@@ -11,12 +11,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Trial weather tools for US lawns and golf turf. See the 48-hour forecast, disease pressure, and growth potential."
+      content="Trial weather tools for US lawns and golf turf. See the 48-hour forecast, disease pressure, growth potential, and a five- or nine-photo turf pool."
     />
     <title>Lawnera</title>
     <link rel="icon" type="image/png" href="/portal/us/lawnera-mark.png" />
     <link rel="stylesheet" href="/portal/us/style.css" />
     <link rel="stylesheet" href="/portal/us/weather/style.css" />
+    <link rel="stylesheet" href="/portal/us/turfpool/turfpool.css" />
     <link rel="stylesheet" href="/portal/spray-status/animation.css?v=20261215v1" />
   </head>
   <body>
@@ -39,9 +40,9 @@
           </button>
           <div id="about-panel" class="about-panel" role="region" aria-label="About Lawnera">
             <h2 class="about-heading">About Lawnera</h2>
-            <p>Lawnera brings weather, disease, and growth tools for home lawns and golf turf into one place.</p>
+            <p>Lawnera brings weather, disease, growth, and turf-photo tools for home lawns and golf turf into one place.</p>
             <p class="about-strong">Free. No account needed. You can start right away.</p>
-            <p>These tools are meant to be useful on the lawn or the course. Lawnera is still a trial, and more tools will be added in stages. Right now this page shows the 48-hour forecast, whether fertilizer or pesticide conditions look favorable, disease pressure for tomorrow and the next morning, and growth potential from last year's temperatures.</p>
+            <p>These tools are meant to be useful on the lawn or the course. Lawnera is still a trial, and more tools will be added in stages. Right now this page shows the 48-hour forecast, whether fertilizer or pesticide conditions look favorable, disease pressure for tomorrow and the next morning, growth potential from last year's temperatures, and Turf Pool, which reads five or nine lawn photos in this browser and shows a 3D pool of the results.</p>
             <p>A Japanese version of these tools is at turf-tools.jp/portal/.</p>
             <h2 class="about-heading">Settings and cookies</h2>
             <p>For convenience, Lawnera saves the location name, grass type, winter overseeding, and location you set in a browser cookie. The next visit, and each tool on this site, can use those settings.</p>
@@ -203,6 +204,67 @@
         <section id="gp-result" class="gp-result" hidden aria-live="polite"></section>
       </section>
 
+      <section class="turfpool-section" id="turfpool" aria-labelledby="turfpool-heading">
+        <h2 id="turfpool-heading">Turf Pool</h2>
+        <p class="turfpool-lead">
+          Choose 5 spots (northwest, northeast, southwest, southeast, and center) or 9 spots (those five plus north, south, west, and east), photograph each one, then open a 3D pool of the readings.
+        </p>
+        <p class="turfpool-privacy">
+          Photos stay in this browser. They are not uploaded or saved on a server.
+        </p>
+        <div class="turfpool-card">
+          <fieldset class="turfpool-mode">
+            <legend>Number of photo spots</legend>
+            <div class="turfpool-mode-switch" role="radiogroup" aria-label="Number of photo spots">
+              <label class="turfpool-mode-option">
+                <input type="radio" name="turfpool-mode" value="5" checked />
+                5 spots
+              </label>
+              <label class="turfpool-mode-option">
+                <input type="radio" name="turfpool-mode" value="9" />
+                9 spots
+              </label>
+            </div>
+          </fieldset>
+          <div id="turfpool-lawn" class="turfpool-lawn" role="group" aria-label="Five photo spots"></div>
+          <div id="turfpool-spots" class="turfpool-spots"></div>
+          <div class="turfpool-actions">
+            <button type="button" id="turfpool-open" class="turfpool-open">Open 3D pool</button>
+            <p id="turfpool-status" class="turfpool-status" role="status"></p>
+          </div>
+          <div id="turfpool-pool" class="turfpool-pool" hidden>
+            <div class="turfpool-pool-head">
+              <h3>3D pool</h3>
+              <label class="turfpool-metric">
+                Reading
+                <select id="turfpool-metric"></select>
+              </label>
+            </div>
+            <p id="turfpool-pool-note" class="turfpool-pool-note">
+              The five photos are spread across a lawn-shaped pool. Change the reading to see color and height shift. Drag to rotate.
+            </p>
+            <div class="turfpool-stage-wrap">
+              <div id="turfpool-stage" class="turfpool-stage"></div>
+              <div id="turfpool-legend" class="turfpool-legend"></div>
+            </div>
+            <div id="turfpool-guide" class="turfpool-guide"></div>
+          </div>
+        </div>
+        <div id="turfpool-camera" class="turfpool-camera" hidden>
+          <div class="turfpool-camera-bar">
+            <p id="turfpool-camera-title">Photograph this spot</p>
+            <button type="button" id="turfpool-camera-cancel" class="turfpool-camera-cancel">Cancel</button>
+          </div>
+          <div class="turfpool-camera-view">
+            <video id="turfpool-camera-video" playsinline muted autoplay></video>
+            <p id="turfpool-camera-status" class="turfpool-camera-status"></p>
+          </div>
+          <div class="turfpool-camera-foot">
+            <button type="button" id="turfpool-camera-shot" class="turfpool-camera-shot" aria-label="Take photo" disabled>●</button>
+          </div>
+        </div>
+      </section>
+
       <div id="disease-guide" class="disease-guide" hidden>
         <div class="disease-guide-backdrop" data-close-guide></div>
         <div class="disease-guide-panel" role="dialog" aria-modal="true" aria-labelledby="disease-guide-title">
@@ -231,7 +293,7 @@
           <span class="footer-gp-name">Growth &amp; Progress</span>
           <span class="footer-gp-ja">グロウアンドプログレス</span>
         </a>
-        <p class="footer-version">Version 0.2.19</p>
+        <p class="footer-version">Version 0.2.20</p>
       </footer>
     </main>
     <script src="/portal/us/settings.js"></script>
@@ -240,5 +302,13 @@
     <script src="/portal/us/weather/app.js"></script>
     <script src="/portal/us/disease.js"></script>
     <script src="/portal/us/growth.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/portal/us/turfpool/vendor/three.module.min.js"
+        }
+      }
+    </script>
+    <script type="module" src="/portal/us/turfpool/turfpool.js"></script>
   </body>
 </html>
