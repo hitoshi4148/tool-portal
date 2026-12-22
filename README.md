@@ -351,6 +351,12 @@ dashboard の `sprayForecast`（GREEN / YELLOW / RED）から、各日の日本�
 
 ## 変更履歴
 
+### Lawnera v0.2.17（2026-12）
+
+- `/portal/us/` のタイトル右 **i** の説明を、日本版の「芝しごとについて／設定情報とCookieについて／無料サービスの継続について」と同じ構成にする
+- 家庭の芝生とゴルフ場向けに直し、試験運用中であること、いま使える機能、Cookie に保存する設定、無料継続のための待ち時間を英語で書く
+- 署名は会社代表ではなく、フリーランスプログラマの Hitoshi Yoshinobu と分かるようにする
+
 ### Lawnera v0.2.16（2026-12）
 
 - `/portal/us/` と `/portal/us/weather/` の天気予報に、肥料・農薬散布の向き不向き（Good to apply / Use caution / Avoid applying）を表示する
