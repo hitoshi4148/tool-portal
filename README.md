@@ -27,7 +27,7 @@ Wix ホームページ（https://www.turf-tools.jp/）は DNS 経由で従来ど
 | パス | 内容 |
 |------|------|
 | `/portal/` | 芝しごとポータル TOP |
-| `/portal/us/` | Lawnera（米国版ポータル。48時間天気と病害予報。試験運用。天気は Lawnera 未設定時に日本語ポータルの地点を引き継ぐ） |
+| `/portal/us/` | Lawnera（米国版ポータル。48時間天気、病害予報、成長能。試験運用。天気と成長能は Lawnera 未設定時に日本語ポータルの地点を引き継ぐ） |
 | `/portal/spray/` | ピンポイント天気で芝しごと |
 | `/portal/rac/` | 楽RAC農薬ローテ（D1 農薬検索 API・案A UI） |
 | `/portal/api/pesticides/*` | 農薬検索 API（presets / search / 詳細 / ローテ） |
@@ -350,6 +350,12 @@ dashboard の `sprayForecast`（GREEN / YELLOW / RED）から、各日の日本�
 略称（例: ○○CC）は「施設名の略称」から追加する。保存せず、その画面を開いている間だけ有効。施設名が空のときはリンクを出さず、「設定で施設名を入れてください」と出す。ニュースと施設の評判の高さは同じで、はみ出した一覧は枠の中でスクロールする。
 
 ## 変更履歴
+
+### Lawnera v0.2.13（2026-12）
+
+- `/portal/us/` に、日本版と同じ成長能（Growth Potential）グラフを追加
+- 昨年の月平均気温は NASA POWER。芝種は Settings の暖地型・寒地型。気温は °F、今日の位置は現地日付
+- Lawnera の地点が未保存なら、日本語ポータルの地点で成長能を出す
 
 ### Lawnera v0.2.12（2026-12）
 
@@ -1040,7 +1046,7 @@ tool-portal/
 │   │       ├── presets.ts
 │   │       └── [regNo]/...
 │   ├── spray/api/forecast.ts
-│   └── us/                       # Lawnera API（NWS 地点・48時間天気・病害予報）
+│   └── us/                       # Lawnera API（NWS 地点・48時間天気・病害予報・成長能）
 ├── src/
 │   ├── portal/fetch-dashboard.ts
 │   ├── pesticides/               # 作物ルール・検索ロジック

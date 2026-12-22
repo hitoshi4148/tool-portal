@@ -38,7 +38,7 @@
           </button>
           <div id="about-panel" class="about-panel" role="region" aria-label="About Lawnera">
             <p><strong>What this is.</strong> Lawnera is a trial set of tools for US golf course turf managers.</p>
-            <p><strong>What is open now.</strong> The 48-hour weather forecast is on this page. Tomorrow and the day after at 6:00 a.m. are on the disease card. More details are on the weather page and the turf disease forecast. More tools will be added here in stages.</p>
+            <p><strong>What is open now.</strong> The 48-hour weather forecast is on this page. Tomorrow and the day after at 6:00 a.m. are on the disease card. Growth Potential is the last-year temperature curve for the grasses in Settings. More details are on the weather page and the turf disease forecast. More tools will be added here in stages.</p>
             <p><strong>Japanese site.</strong> The Japanese portal stays at turf-tools.jp/portal/.</p>
           </div>
         </div>
@@ -175,6 +175,18 @@
         <section id="disease-result" class="disease-result" hidden aria-live="polite"></section>
       </section>
 
+      <section class="gp-section" aria-labelledby="gp-heading">
+        <div class="gp-section-head">
+          <h2 id="gp-heading">Growth Potential</h2>
+        </div>
+        <p id="gp-missing" class="place-missing" hidden>
+          Save your turf settings, or a Japanese portal location, to see growth potential for this course.
+        </p>
+        <p id="gp-error" class="weather-error" hidden></p>
+        <p id="gp-loading" class="weather-loading" hidden>Loading growth potential…</p>
+        <section id="gp-result" class="gp-result" hidden aria-live="polite"></section>
+      </section>
+
       <div id="disease-guide" class="disease-guide" hidden>
         <div class="disease-guide-backdrop" data-close-guide></div>
         <div class="disease-guide-panel" role="dialog" aria-modal="true" aria-labelledby="disease-guide-title">
@@ -203,7 +215,7 @@
           <span class="footer-gp-name">Growth &amp; Progress</span>
           <span class="footer-gp-ja">グロウアンドプログレス</span>
         </a>
-        <p class="footer-version">Version 0.2.12</p>
+        <p class="footer-version">Version 0.2.13</p>
       </footer>
     </main>
     <script src="/portal/us/settings.js"></script>
@@ -211,5 +223,6 @@
     <script src="/portal/us/location.js"></script>
     <script src="/portal/us/weather/app.js"></script>
     <script src="/portal/us/disease.js"></script>
+    <script src="/portal/us/growth.js"></script>
   </body>
 </html>

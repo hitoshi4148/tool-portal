@@ -13,6 +13,12 @@ export const WARM_GRASS_GP_PARAMS: Record<
   高麗芝: { optimum: 30, variance: 6 },
   バミューダ: { optimum: 31, variance: 6 },
   パスパラム: { optimum: 31, variance: 6 },
+  "Unspecified (C4)": { optimum: 31, variance: 7 },
+  Bermudagrass: { optimum: 31, variance: 6 },
+  Zoysiagrass: { optimum: 30, variance: 6 },
+  "Seashore paspalum": { optimum: 31, variance: 6 },
+  "St. Augustinegrass": { optimum: 31, variance: 7 },
+  Centipedegrass: { optimum: 30, variance: 6 },
 };
 
 export const COOL_GRASS_GP_PARAMS: Record<
@@ -25,6 +31,13 @@ export const COOL_GRASS_GP_PARAMS: Record<
   ペレニアルライグラス: { optimum: 25, variance: 5 },
   ケンタッキーブルーグラス: { optimum: 22.5, variance: 7.5 },
   トールフェスク: { optimum: 25, variance: 5 },
+  "Unspecified (C3)": { optimum: 20, variance: 5.5 },
+  "Creeping bentgrass": { optimum: 22.5, variance: 7.5 },
+  "Annual bluegrass": { optimum: 20, variance: 10 },
+  "Perennial ryegrass": { optimum: 25, variance: 5 },
+  "Kentucky bluegrass": { optimum: 22.5, variance: 7.5 },
+  "Tall fescue": { optimum: 25, variance: 5 },
+  "Fine fescue": { optimum: 20, variance: 5.5 },
 };
 
 export function calculateGrowthPotential(
@@ -87,13 +100,20 @@ export interface GpSeriesResult {
 
 const WARM_DEFAULT = "未指定(C4)";
 const COOL_DEFAULT = "未指定(C3)";
+const WARM_DEFAULT_EN = "Unspecified (C4)";
+const COOL_DEFAULT_EN = "Unspecified (C3)";
 
 export function buildGpSeriesList(
   warmGrass: string,
   coolGrass: string,
-  monthlyTemperatures: Array<number | null>
+  monthlyTemperatures: Array<number | null>,
+  locale: "ja" | "en" = "ja"
 ): GpSeriesResult[] {
   const series: GpSeriesResult[] = [];
+  const warmDefault = locale === "en" ? WARM_DEFAULT_EN : WARM_DEFAULT;
+  const coolDefault = locale === "en" ? COOL_DEFAULT_EN : COOL_DEFAULT;
+  const warmPrefix = locale === "en" ? "Warm-season" : "暖地型";
+  const coolPrefix = locale === "en" ? "Cool-season" : "寒地型";
 
   const appendSeries = (
     key: string,
@@ -114,22 +134,30 @@ export function buildGpSeriesList(
     });
   };
 
-  appendSeries("warm", `暖地型: ${warmGrass}`, resolveWarmGpParams(warmGrass));
-  appendSeries("cool", `寒地型: ${coolGrass}`, resolveCoolGpParams(coolGrass));
+  appendSeries(
+    "warm",
+    `${warmPrefix}: ${warmGrass}`,
+    resolveWarmGpParams(warmGrass)
+  );
+  appendSeries(
+    "cool",
+    `${coolPrefix}: ${coolGrass}`,
+    resolveCoolGpParams(coolGrass)
+  );
 
-  if (warmGrass !== WARM_DEFAULT) {
+  if (warmGrass !== warmDefault) {
     appendSeries(
       "warmDefault",
-      WARM_DEFAULT,
-      resolveWarmGpParams(WARM_DEFAULT)
+      warmDefault,
+      resolveWarmGpParams(warmDefault)
     );
   }
 
-  if (coolGrass !== COOL_DEFAULT) {
+  if (coolGrass !== coolDefault) {
     appendSeries(
       "coolDefault",
-      COOL_DEFAULT,
-      resolveCoolGpParams(COOL_DEFAULT)
+      coolDefault,
+      resolveCoolGpParams(coolDefault)
     );
   }
 

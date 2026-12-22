@@ -1,15 +1,22 @@
 import { DailyWeatherRecord, fetchNasaPowerDaily } from "../disease/nasa-power";
 
-export function getLastCalendarYearJst(reference = new Date()): number {
+export function getLastCalendarYear(
+  timeZone: string,
+  reference = new Date()
+): number {
   const year = Number(
     new Intl.DateTimeFormat("en-US", {
-      timeZone: "Asia/Tokyo",
+      timeZone,
       year: "numeric",
     })
       .formatToParts(reference)
       .find((part) => part.type === "year")?.value
   );
   return year - 1;
+}
+
+export function getLastCalendarYearJst(reference = new Date()): number {
+  return getLastCalendarYear("Asia/Tokyo", reference);
 }
 
 export function aggregateMonthlyAverageTemperatures(

@@ -680,6 +680,226 @@ body.disease-guide-open {
   font-weight: 700;
 }
 
+.gp-section {
+  margin-top: 0.85rem;
+}
+
+.gp-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.gp-section h2 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.gp-missing[hidden],
+.gp-error[hidden],
+.gp-loading[hidden],
+.gp-result[hidden],
+#gp-missing[hidden],
+#gp-error[hidden],
+#gp-loading[hidden],
+#gp-result[hidden] {
+  display: none;
+}
+
+.gp-result {
+  margin-top: 0.7rem;
+}
+
+.gp-chart-panel {
+  padding: 0.75rem 0.8rem 0.85rem;
+  border: 1px solid var(--us-line);
+  border-top: 4px solid var(--us-green);
+  border-radius: 0.7rem;
+  background: var(--us-card);
+}
+
+.gp-chart-subtitle {
+  margin: 0 0 0.4rem;
+  color: var(--us-muted);
+  font-size: 0.78rem;
+}
+
+.gp-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.7rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.72rem;
+}
+
+.gp-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.gp-legend-item::before {
+  content: "";
+  width: 1.1rem;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.gp-legend-warm::before {
+  background: #c45c12;
+}
+
+.gp-legend-cool::before {
+  background: #1f6b45;
+}
+
+.gp-legend-warm-default::before {
+  background: repeating-linear-gradient(
+    90deg,
+    #d9894a 0,
+    #d9894a 4px,
+    transparent 4px,
+    transparent 7px
+  );
+}
+
+.gp-legend-cool-default::before {
+  background: repeating-linear-gradient(
+    90deg,
+    #6aa07e 0,
+    #6aa07e 4px,
+    transparent 4px,
+    transparent 7px
+  );
+}
+
+.gp-chart-body {
+  width: 100%;
+}
+
+.gp-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gp-grid-line {
+  stroke: var(--us-line);
+  stroke-width: 1;
+}
+
+.gp-axis-label,
+.gp-month-label {
+  fill: var(--us-muted);
+  font-size: 10px;
+}
+
+.gp-today-line {
+  stroke: #8a2b2b;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.gp-today-label-bg {
+  fill: #f6e4e0;
+  stroke: #8a2b2b;
+  stroke-width: 1;
+}
+
+.gp-today-label {
+  fill: #8a2b2b;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.gp-line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.gp-line-warm {
+  stroke: #c45c12;
+}
+
+.gp-line-cool {
+  stroke: #1f6b45;
+}
+
+.gp-line-warm-default {
+  stroke: #d9894a;
+  stroke-dasharray: 6 4;
+  stroke-width: 2;
+}
+
+.gp-line-cool-default {
+  stroke: #6aa07e;
+  stroke-dasharray: 6 4;
+  stroke-width: 2;
+}
+
+.gp-point-warm {
+  fill: #c45c12;
+  stroke: #fffdf8;
+  stroke-width: 1.5;
+}
+
+.gp-point-cool {
+  fill: #1f6b45;
+  stroke: #fffdf8;
+  stroke-width: 1.5;
+}
+
+.gp-chart-details {
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--us-ink);
+}
+
+.gp-chart-details summary {
+  cursor: pointer;
+  color: var(--us-green);
+  font-weight: 700;
+  user-select: none;
+}
+
+.gp-chart-table-wrap {
+  overflow-x: auto;
+  margin-top: 0.4rem;
+}
+
+.gp-chart-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.7rem;
+}
+
+.gp-chart-table th,
+.gp-chart-table td {
+  border: 1px solid var(--us-line);
+  padding: 0.22rem 0.35rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.gp-chart-table th {
+  background: #f4f1e8;
+  color: var(--us-ink);
+}
+
+.gp-chart-footer,
+.gp-chart-note {
+  margin: 0.4rem 0 0;
+  color: var(--us-muted);
+  font-size: 0.72rem;
+}
+
+.gp-chart-footer {
+  text-align: center;
+}
+
 .site-footer {
   margin-top: 1.35rem;
   text-align: center;
