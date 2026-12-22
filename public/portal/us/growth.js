@@ -47,6 +47,13 @@ const GP_SERIES_STYLES = {
   },
 };
 
+const GP_SERIES_COLORS = {
+  warm: "#c45c12",
+  cool: "#1f6b45",
+  warmDefault: "#d9894a",
+  coolDefault: "#6aa07e",
+};
+
 function showError(message) {
   if (!errorEl) return;
   errorEl.hidden = !message;
@@ -192,11 +199,35 @@ function buildGpChartSvg(data, timeZone) {
     })
     .join("");
 
+  const monthHits = MONTH_NAMES.map((label, index) => {
+    const x = padLeft + (index / 11) * chartWidth;
+    const hitW = chartWidth / 11;
+    const hitX = Math.max(0, x - hitW / 2);
+    const hitRight = Math.min(width, x + hitW / 2);
+    const temp = data.monthlyTemperatures[index];
+    const payload = escapeHtml(
+      JSON.stringify({
+        label,
+        temp: temp === null || Number.isNaN(temp) ? "—" : `${cToF(temp).toFixed(1)}°F`,
+        rows: data.series.map((series) => {
+          const gp = series.monthlyGp[index];
+          return {
+            name: series.label,
+            color: GP_SERIES_COLORS[series.key] || GP_SERIES_COLORS.warm,
+            score: gp === null || Number.isNaN(gp) ? null : Math.round(gp * 100),
+          };
+        }),
+      })
+    );
+    return `<rect class="gp-month-hit" data-month="${payload}" x="${hitX.toFixed(1)}" y="0" width="${(hitRight - hitX).toFixed(1)}" height="${height}" fill="transparent" pointer-events="all" aria-label="${escapeHtml(label)} growth potential"></rect>`;
+  }).join("");
+
   return `<svg class="gp-chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Growth Potential chart">
     ${gridLines}
     ${seriesPaths}
     ${buildTodayAnnotationSvg(padLeft, padTop, chartWidth, chartHeight, timeZone)}
     ${monthTicks}
+    ${monthHits}
   </svg>`;
 }
 
@@ -249,7 +280,10 @@ function renderGpChart(data, timeZone) {
     <p class="gp-chart-subtitle">${data.year} monthly average temperature</p>
     <div class="gp-chart-legend">${legendHtml}</div>
     <div class="gp-chart-body">
-      ${buildGpChartSvg(data, timeZone)}
+      <div class="gp-chart-plot">
+        ${buildGpChartSvg(data, timeZone)}
+        <div class="gp-chart-hover" hidden></div>
+      </div>
     </div>
     <details class="gp-chart-details">
       <summary>Monthly data</summary>
@@ -266,6 +300,81 @@ function renderGpChart(data, timeZone) {
     <p class="gp-chart-note">Last year's monthly averages come from NASA POWER. The curve is a temperature response, not a growth measurement.</p>
   </div>`;
   resultEl.hidden = false;
+}
+
+function showGpHover(hit) {
+  const plot = hit.closest(".gp-chart-plot");
+  const tip = plot && plot.querySelector(".gp-chart-hover");
+  if (!plot || !tip) return;
+
+  let month;
+  try {
+    month = JSON.parse(hit.dataset.month || "");
+  } catch (error) {
+    return;
+  }
+
+  const rows = (month.rows || [])
+    .map((row) => {
+      const score = row.score == null || Number.isNaN(Number(row.score)) ? "—" : `${Math.round(Number(row.score))}%`;
+      return `<li><i style="background:${escapeHtml(row.color)}"></i><span>${escapeHtml(row.name)}</span><strong>${score}</strong></li>`;
+    })
+    .join("");
+  tip.innerHTML = `<p class="gp-chart-hover-month">${escapeHtml(month.label || "")}</p>
+    <p class="gp-chart-hover-temp">${escapeHtml(month.temp || "—")}</p>
+    <ul>${rows}</ul>`;
+  tip.hidden = false;
+  plot.querySelectorAll(".gp-month-hit.is-active").forEach((node) => node.classList.remove("is-active"));
+  hit.classList.add("is-active");
+
+  const plotRect = plot.getBoundingClientRect();
+  const hitRect = hit.getBoundingClientRect();
+  let left = hitRect.right - plotRect.left + 8;
+  if (left + tip.offsetWidth > plotRect.width - 4) {
+    left = hitRect.left - plotRect.left - tip.offsetWidth - 8;
+  }
+  left = Math.max(4, Math.min(left, plotRect.width - tip.offsetWidth - 4));
+  let top = hitRect.top - plotRect.top + 6;
+  if (top + tip.offsetHeight > plotRect.height - 4) {
+    top = plotRect.height - tip.offsetHeight - 4;
+  }
+  tip.style.left = `${left}px`;
+  tip.style.top = `${top}px`;
+}
+
+function hideGpHover(root) {
+  root.querySelectorAll(".gp-chart-hover").forEach((tip) => {
+    tip.hidden = true;
+  });
+  root.querySelectorAll(".gp-month-hit.is-active").forEach((node) => node.classList.remove("is-active"));
+}
+
+function bindGpHover(root) {
+  if (!root || root.dataset.gpHover === "1") return;
+  root.dataset.gpHover = "1";
+  root.addEventListener("pointerover", (event) => {
+    const hit = event.target.closest(".gp-month-hit");
+    if (!hit || !root.contains(hit)) return;
+    showGpHover(hit);
+  });
+  root.addEventListener("pointerout", (event) => {
+    const hit = event.target.closest(".gp-month-hit");
+    if (!hit) return;
+    const next =
+      event.relatedTarget && event.relatedTarget.closest
+        ? event.relatedTarget.closest(".gp-month-hit")
+        : null;
+    if (next && root.contains(next)) return;
+    hideGpHover(root);
+  });
+  root.addEventListener("pointerdown", (event) => {
+    const hit = event.target.closest(".gp-month-hit");
+    if (!hit || !root.contains(hit)) {
+      hideGpHover(root);
+      return;
+    }
+    showGpHover(hit);
+  });
 }
 
 async function resolveTimeZone(place) {
@@ -321,6 +430,7 @@ async function loadGrowthPotential() {
   }
 }
 
+bindGpHover(resultEl);
 loadGrowthPotential();
 window.addEventListener("us-portal-settings-saved", loadGrowthPotential);
 })();

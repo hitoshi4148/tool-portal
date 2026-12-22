@@ -351,6 +351,10 @@ dashboard の `sprayForecast`（GREEN / YELLOW / RED）から、各日の日本�
 
 ## 変更履歴
 
+### Lawnera v0.2.14（2026-12）
+
+- `/portal/us/` の成長能グラフは、月にカーソルを合わせるとその月の気温と芝種ごとの成長能を表示する
+
 ### Lawnera v0.2.13（2026-12）
 
 - `/portal/us/` に、日本版と同じ成長能（Growth Potential）グラフを追加

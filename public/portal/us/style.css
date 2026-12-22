@@ -778,6 +778,74 @@ body.disease-guide-open {
   width: 100%;
 }
 
+.gp-chart-plot {
+  position: relative;
+}
+
+.gp-month-hit {
+  cursor: crosshair;
+}
+
+.gp-month-hit.is-active {
+  fill: rgba(31, 107, 69, 0.12);
+}
+
+.gp-chart-hover[hidden] {
+  display: none;
+}
+
+.gp-chart-hover {
+  position: absolute;
+  z-index: 3;
+  min-width: 12.5rem;
+  max-width: min(18rem, calc(100% - 8px));
+  padding: 0.45rem 0.55rem 0.5rem;
+  border: 1px solid var(--us-line);
+  border-radius: 0.5rem;
+  background: #fffdf8;
+  box-shadow: 0 8px 20px rgba(28, 36, 28, 0.14);
+  pointer-events: none;
+}
+
+.gp-chart-hover-month {
+  margin: 0;
+  color: var(--us-fairway);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.gp-chart-hover-temp {
+  margin: 0.1rem 0 0.3rem;
+  color: var(--us-muted);
+  font-size: 0.7rem;
+}
+
+.gp-chart-hover ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gp-chart-hover li {
+  display: grid;
+  grid-template-columns: 0.85rem 1fr auto;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--us-ink);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.gp-chart-hover i {
+  width: 0.85rem;
+  height: 0.16rem;
+  border-radius: 99px;
+}
+
+.gp-chart-hover strong {
+  font-variant-numeric: tabular-nums;
+}
+
 .gp-chart-svg {
   display: block;
   width: 100%;
