@@ -10,7 +10,7 @@ export const onRequestGet: PagesFunction = async (context) => {
   }
   if (latitude < 15 || latitude > 72 || longitude < -180 || longitude > -60) {
     return Response.json(
-      { success: false, error: "That point is outside the US coverage of this forecast." },
+      { success: false, error: "That location is outside the US coverage of this forecast." },
       { status: 400 }
     );
   }
@@ -25,7 +25,7 @@ export const onRequestGet: PagesFunction = async (context) => {
     }
   );
   if (!response.ok) {
-    return Response.json({ success: false, error: "NWS has no forecast grid for this point." }, { status: 502 });
+    return Response.json({ success: false, error: "The National Weather Service has no forecast for this location." }, { status: 502 });
   }
 
   const point = (await response.json()) as {
@@ -36,7 +36,7 @@ export const onRequestGet: PagesFunction = async (context) => {
   };
   const timeZone = point.properties?.timeZone || "";
   if (!isTimeZone(timeZone)) {
-    return Response.json({ success: false, error: "NWS has no forecast grid for this point." }, { status: 502 });
+    return Response.json({ success: false, error: "The National Weather Service has no forecast for this location." }, { status: 502 });
   }
 
   const relative = point.properties?.relativeLocation?.properties || {};

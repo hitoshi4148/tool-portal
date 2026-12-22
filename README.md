@@ -27,7 +27,7 @@ Wix ホームページ（https://www.turf-tools.jp/）は DNS 経由で従来ど
 | パス | 内容 |
 |------|------|
 | `/portal/` | 芝しごとポータル TOP |
-| `/portal/us/` | Lawnera（米国版ポータル。48時間天気、病害予報、成長能。試験運用。天気と成長能は Lawnera 未設定時に日本語ポータルの地点を引き継ぐ） |
+| `/portal/us/` | Lawnera（米国版ポータル。家庭の芝生とゴルフ場向け。48時間天気、散布の向き不向き、病害予報、成長能。試験運用。天気と成長能は Lawnera 未設定時に日本語ポータルの地点を引き継ぐ） |
 | `/portal/spray/` | ピンポイント天気で芝しごと |
 | `/portal/rac/` | 楽RAC農薬ローテ（D1 農薬検索 API・案A UI） |
 | `/portal/api/pesticides/*` | 農薬検索 API（presets / search / 詳細 / ローテ） |
@@ -350,6 +350,20 @@ dashboard の `sprayForecast`（GREEN / YELLOW / RED）から、各日の日本�
 略称（例: ○○CC）は「施設名の略称」から追加する。保存せず、その画面を開いている間だけ有効。施設名が空のときはリンクを出さず、「設定で施設名を入れてください」と出す。ニュースと施設の評判の高さは同じで、はみ出した一覧は枠の中でスクロールする。
 
 ## 変更履歴
+
+### Lawnera v0.2.16（2026-12）
+
+- `/portal/us/` と `/portal/us/weather/` の天気予報に、肥料・農薬散布の向き不向き（Good to apply / Use caution / Avoid applying）を表示する
+- 判定の風・雨・気温の基準は日本語版と同じ。ゴルフ場向けの散布時間帯・作業時間帯（早朝・夕方、6:00–18:00 集計）は使わず、表示中の各時間と、その日の予報時間全体で判定する
+- NWS の雨量は格子予報の定量降水を時間あたりに換算する。日本の地点を引き継いだときは MET Norway の雨量を使う
+
+### Lawnera v0.2.15（2026-12）
+
+- 対象をゴルフ場だけでなく、家庭の芝生愛好家にも広げた案内文にする
+- タイトル下から日本語ポータルの案内を外し、About に移す
+- 「course」「greens」「spray」「Japanese portal location」など、家庭向けに不自然な表現を直す
+- 米国向けに雨量をインチで表示する
+- 成長能の「Unspecified (C4)/(C3)」は「Not sure」「Typical warm-season / cool-season」と表示する
 
 ### Lawnera v0.2.14（2026-12）
 

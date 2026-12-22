@@ -41,7 +41,7 @@ export async function buildDiseaseForecast(input: {
   const forecastUrl = properties.forecastHourly;
   const stationsUrl = properties.observationStations;
   if (!forecastUrl || !stationsUrl) {
-    throw new Error("NWS has no forecast grid for this point.");
+    throw new Error("The National Weather Service has no forecast for this location.");
   }
 
   const [forecast, stationList, grid] = await Promise.all([

@@ -11,12 +11,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Trial tools for US golf course turf managers. Start with the 6:00 a.m. turf disease forecast."
+      content="Trial weather tools for US lawns and golf turf. See the 48-hour forecast, disease pressure, and growth potential."
     />
     <title>Lawnera</title>
     <link rel="icon" type="image/png" href="/portal/us/lawnera-mark.png" />
     <link rel="stylesheet" href="/portal/us/style.css" />
     <link rel="stylesheet" href="/portal/us/weather/style.css" />
+    <link rel="stylesheet" href="/portal/spray-status/animation.css?v=20261215v1" />
   </head>
   <body>
     <header class="site-header">
@@ -37,20 +38,19 @@
             i
           </button>
           <div id="about-panel" class="about-panel" role="region" aria-label="About Lawnera">
-            <p><strong>What this is.</strong> Lawnera is a trial set of tools for US golf course turf managers.</p>
-            <p><strong>What is open now.</strong> The 48-hour weather forecast is on this page. Tomorrow and the day after at 6:00 a.m. are on the disease card. Growth Potential is the last-year temperature curve for the grasses in Settings. More details are on the weather page and the turf disease forecast. More tools will be added here in stages.</p>
-            <p><strong>Japanese site.</strong> The Japanese portal stays at turf-tools.jp/portal/.</p>
+            <p><strong>What this is.</strong> Lawnera is a trial set of weather tools for people who care for lawns and golf turf in the United States.</p>
+            <p><strong>What is open now.</strong> This page shows the 48-hour forecast, whether fertilizer or pesticide conditions look favorable, disease pressure for tomorrow and the next morning, and growth potential from last year's temperatures. More detail is on the weather page and the turf disease forecast. More tools will be added in stages.</p>
+            <p><strong>Japanese site.</strong> A Japanese version of these tools is at turf-tools.jp/portal/.</p>
           </div>
         </div>
-        <button type="button" id="turf-settings-open" class="turf-settings-open" aria-label="Your turf settings">
+        <button type="button" id="turf-settings-open" class="turf-settings-open" aria-label="Your lawn settings">
           Settings
         </button>
       </div>
       <div class="header-copy">
         <div class="site-header-inner">
           <p class="lede">
-            Weather-based tools for golf course turf. The 48-hour forecast is below. The Japanese
-            portal is a separate site.
+            Weather tools for home lawns and golf turf. The 48-hour forecast is below.
           </p>
         </div>
       </div>
@@ -58,15 +58,16 @@
 
     <main>
       <p class="trial-banner">
-        Trial. Field reference only. Not a spray recommendation.
+        Trial. For reference only. Not a pesticide recommendation. Always follow the product label.
       </p>
 
       <section class="turf-settings" id="turf-settings" aria-labelledby="turf-settings-heading" hidden>
-        <h2 id="turf-settings-heading">Your turf settings</h2>
+        <h2 id="turf-settings-heading">Your lawn settings</h2>
+        <p class="settings-help">Use my location is the easiest start. Warm-season grasses grow in summer heat. Cool-season grasses grow best in spring and fall.</p>
         <form id="turf-settings-form" class="turf-settings-form">
           <label>
-            Place name
-            <input id="place-name" name="placeName" type="text" maxlength="80" placeholder="Example: Pinehurst No. 2" />
+            Location name
+            <input id="place-name" name="placeName" type="text" maxlength="80" placeholder="Example: Home lawn" />
           </label>
           <div class="location-form">
             <label>
@@ -84,7 +85,7 @@
           <label>
             Warm-season grass
             <select id="warm-grass" name="warmGrass">
-              <option>Unspecified</option>
+              <option value="Unspecified">Not sure</option>
               <option>Bermudagrass</option>
               <option>Zoysiagrass</option>
               <option>Seashore paspalum</option>
@@ -95,7 +96,7 @@
           <label>
             Cool-season grass
             <select id="cool-grass" name="coolGrass">
-              <option>Unspecified</option>
+              <option value="Unspecified">Not sure</option>
               <option>Creeping bentgrass</option>
               <option>Annual bluegrass</option>
               <option>Perennial ryegrass</option>
@@ -105,7 +106,8 @@
             </select>
           </label>
           <fieldset class="overseed-field">
-            <legend>Overseed</legend>
+            <legend>Winter overseeding</legend>
+            <p class="settings-help">Choose Yes if you seed ryegrass into a warm-season lawn for winter color.</p>
             <div class="choice-row">
               <label><input type="radio" name="overseed" value="No" checked /> No</label>
               <label><input type="radio" name="overseed" value="Yes" /> Yes</label>
@@ -119,7 +121,7 @@
           <p id="location-error" class="location-error" hidden></p>
           <section id="dev-location" class="dev-location" hidden>
             <h3>Developer test location</h3>
-            <p>Fills a US point when this device is outside NWS coverage. Save settings to keep it.</p>
+            <p>Fills a US location when this device is outside National Weather Service coverage. Save settings to keep it.</p>
             <label>
               Test point
               <select id="dev-place">
@@ -143,7 +145,7 @@
         </div>
         <p id="place-status" class="place-status" role="status"></p>
         <p id="place-missing" class="place-missing" hidden>
-          Save your turf settings, or a Japanese portal location, to see the forecast for this course.
+          Save your location in Settings to see the forecast.
         </p>
         <p id="weather-error" class="weather-error" hidden></p>
         <p id="weather-loading" class="weather-loading" hidden>Loading the forecast…</p>
@@ -163,10 +165,10 @@
           </a>
         </div>
         <p id="disease-missing" class="place-missing" hidden>
-          Save your turf settings to see tomorrow and the day after at 6:00 a.m.
+          Save your location in Settings to see tomorrow and the next morning.
         </p>
         <p id="disease-turf-missing" class="place-missing" hidden>
-          Choose a warm-season or cool-season grass in Settings to see the disease forecast.
+          Choose a grass type in Settings to see the disease forecast.
         </p>
         <p id="disease-error" class="weather-error" hidden></p>
         <p id="disease-loading" class="weather-loading" hidden>
@@ -179,8 +181,9 @@
         <div class="gp-section-head">
           <h2 id="gp-heading">Growth Potential</h2>
         </div>
+        <p class="section-lead">How quickly the grass can grow, based on last year's monthly temperatures.</p>
         <p id="gp-missing" class="place-missing" hidden>
-          Save your turf settings, or a Japanese portal location, to see growth potential for this course.
+          Save your location in Settings to see growth potential.
         </p>
         <p id="gp-error" class="weather-error" hidden></p>
         <p id="gp-loading" class="weather-loading" hidden>Loading growth potential…</p>
@@ -215,7 +218,7 @@
           <span class="footer-gp-name">Growth &amp; Progress</span>
           <span class="footer-gp-ja">グロウアンドプログレス</span>
         </a>
-        <p class="footer-version">Version 0.2.14</p>
+        <p class="footer-version">Version 0.2.16</p>
       </footer>
     </main>
     <script src="/portal/us/settings.js"></script>

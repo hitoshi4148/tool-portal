@@ -297,7 +297,7 @@ function renderGpChart(data, timeZone) {
       </div>
     </details>
     <p class="gp-chart-footer">${escapeHtml(footerText)}</p>
-    <p class="gp-chart-note">Last year's monthly averages come from NASA POWER. The curve is a temperature response, not a growth measurement.</p>
+    <p class="gp-chart-note">Last year's monthly averages come from NASA POWER. The curve shows how temperature favors growth. It is not a measurement of how much the grass actually grew.</p>
   </div>`;
   resultEl.hidden = false;
 }

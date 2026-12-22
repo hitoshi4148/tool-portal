@@ -11,12 +11,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="48-hour National Weather Service forecast for a US golf course point."
+      content="48-hour National Weather Service forecast for your saved lawn or turf location."
     />
     <title>48-Hour Weather · Lawnera</title>
     <link rel="icon" type="image/png" href="/portal/us/lawnera-mark.png" />
     <link rel="stylesheet" href="/portal/us/style.css" />
     <link rel="stylesheet" href="/portal/us/weather/style.css" />
+    <link rel="stylesheet" href="/portal/spray-status/animation.css?v=20261215v1" />
   </head>
   <body class="weather-detail">
     <header class="site-header">
@@ -41,23 +42,24 @@
               i
             </button>
             <div id="about-panel" class="about-panel" role="region" aria-label="About this forecast">
-              <p><strong>What this is.</strong> The next 48 hours from the National Weather Service, in local time, with the hourly forecast text and humidity.</p>
-              <p><strong>Units.</strong> Temperature is Fahrenheit. Wind is miles per hour. Rain is the chance of precipitation. Humidity is relative humidity.</p>
-              <p><strong>Place.</strong> The forecast is for the point you save in this browser.</p>
+              <p><strong>What this is.</strong> The next 48 hours from the National Weather Service, in local time, with the hourly forecast text, humidity, and whether fertilizer or pesticide conditions look favorable.</p>
+              <p><strong>Units.</strong> Temperature is Fahrenheit. Wind is miles per hour. Rain is shown as inches when an amount is available, otherwise as the chance of precipitation. Humidity is relative humidity.</p>
+              <p><strong>Application conditions.</strong> Good to apply, Use caution, and Avoid applying follow the weather. Wind above about 8 mph or rain above 0.008 inch is Avoid applying. Temperature below 41°F or above 86°F is Use caution. Any hour can be used when the weather allows.</p>
+              <p><strong>Location.</strong> The forecast is for the location you save in this browser.</p>
             </div>
           </div>
         </div>
-        <p class="lede">Hourly forecast for the course point. Times follow the local clock at that point.</p>
+        <p class="lede">Hourly forecast for your saved location, with fertilizer and pesticide conditions. Times are local.</p>
         </div>
       </div>
     </header>
 
     <main class="weather-main">
-      <p class="trial-banner">Trial. Field reference only. Not a spray recommendation.</p>
+      <p class="trial-banner">Trial. For reference only. Not a pesticide recommendation. Always follow the product label.</p>
 
       <p id="place-status" class="place-status" role="status"></p>
       <p id="place-missing" class="place-missing" hidden>
-        Set your turf settings on <a href="/portal/us/">Lawnera</a>, or save a location on the Japanese portal. The weather uses that saved point.
+        Save your location in Settings on <a href="/portal/us/">Lawnera</a> to see the forecast.
       </p>
       <p id="weather-error" class="weather-error" hidden></p>
       <p id="weather-loading" class="weather-loading" hidden>Loading the forecast…</p>
@@ -85,7 +87,7 @@
           <span class="footer-gp-name">Growth &amp; Progress</span>
           <span class="footer-gp-ja">グロウアンドプログレス</span>
         </a>
-        <p class="footer-version">Version 0.2.12</p>
+        <p class="footer-version">Version 0.2.16</p>
       </footer>
     </main>
     <script src="/portal/us/settings.js"></script>

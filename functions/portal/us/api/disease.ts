@@ -16,7 +16,7 @@ export const onRequestGet: PagesFunction = async (context) => {
     }
     if (latitude < 15 || latitude > 72 || longitude < -180 || longitude > -60) {
       return json(
-        { success: false, error: "That point is outside the US coverage of this forecast." },
+        { success: false, error: "That location is outside the US coverage of this forecast." },
         400
       );
     }
@@ -24,7 +24,7 @@ export const onRequestGet: PagesFunction = async (context) => {
       return json({ success: false, error: "Unknown time zone." }, 400);
     }
     if (!ALLOWED_GREENS.has(greens)) {
-      return json({ success: false, error: "Choose the green turf before a score is shown." }, 400);
+      return json({ success: false, error: "Choose a grass type before a score is shown." }, 400);
     }
 
     const data = await buildDiseaseForecast({

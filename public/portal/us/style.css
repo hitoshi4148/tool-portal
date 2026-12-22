@@ -210,6 +210,18 @@ main {
   font-size: 0.95rem;
 }
 
+.settings-help,
+.section-lead {
+  margin: 0 0 0.65rem;
+  color: var(--us-muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+
+.gp-section .section-lead {
+  margin-top: 0.35rem;
+}
+
 .location-status,
 .dev-location p {
   margin: 0 0 0.65rem;

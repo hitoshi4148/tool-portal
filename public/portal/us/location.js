@@ -74,7 +74,7 @@ async function saveSettings() {
   }
 
   showError("");
-  setStatus("Checking this point with the National Weather Service…");
+  setStatus("Checking this location with the National Weather Service…");
 
   const response = await fetch(
     `/portal/us/api/place?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`

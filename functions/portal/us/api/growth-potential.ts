@@ -37,7 +37,11 @@ export const onRequestGet: PagesFunction = async (context) => {
       coolGrass,
       monthlyTemperatures,
       "en"
-    );
+    ).map((item) => ({
+      ...item,
+      label: friendlyGpLabel(item.label),
+      grassName: friendlyGpLabel(item.grassName),
+    }));
 
     return json({
       success: true,
@@ -53,6 +57,14 @@ export const onRequestGet: PagesFunction = async (context) => {
     return json({ success: false, error: message }, 502);
   }
 };
+
+function friendlyGpLabel(label: string) {
+  if (label === "Warm-season: Unspecified (C4)") return "Warm-season: Not sure";
+  if (label === "Cool-season: Unspecified (C3)") return "Cool-season: Not sure";
+  if (label === "Unspecified (C4)") return "Typical warm-season";
+  if (label === "Unspecified (C3)") return "Typical cool-season";
+  return label;
+}
 
 function normalizeWarmGrass(value: string | null) {
   const name = String(value || "").trim();

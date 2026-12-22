@@ -78,6 +78,21 @@ function weatherIcon(hour) {
   return `<span class="weather-hour-icon" role="img" aria-label="${escapeHtml(label)}">${mark}</span>`;
 }
 
+const SPRAY_STATUS_LABELS = {
+  GREEN: "Good to apply",
+  YELLOW: "Use caution",
+  RED: "Avoid applying",
+};
+
+const MAX_WIND_OK_MS = 3.5;
+const MAX_PRECIP_OK_MM = 0.2;
+const MAX_TEMP_C = 30;
+const MIN_TEMP_C = 5;
+const MAX_WIND_FOLIAR_MS = 0.5;
+const HIGH_TEMP_C = 30;
+const HIGH_TEMP_HOURS = 3;
+const RAIN_AFTER_HOURS = 6;
+
 function renderForecast(data) {
   const days = new Map((data.days || []).map((day) => [day.dateKey, day]));
   const hours = data.hourly || [];
@@ -93,14 +108,21 @@ function renderForecast(data) {
       day.lowF != null ? `Low ${day.lowF}°F` : "",
       day.maxWindMph != null ? `Wind up to ${day.maxWindMph} mph` : "",
       day.maxPrecipChance != null ? `Rain chance ${day.maxPrecipChance}%` : "",
-      day.maxPrecipMm != null ? `Rain up to ${day.maxPrecipMm.toFixed(1)} mm` : "",
+      day.maxPrecipMm != null ? `Rain up to ${mmToInches(day.maxPrecipMm)} in` : "",
     ]
       .filter(Boolean)
       .join(" · ");
+    const sprayLabel = SPRAY_STATUS_LABELS[day.sprayDayStatus] || "";
     summaries.push(
-      `<span class="weather-day-chip"><strong>${escapeHtml(dayTitle(hour.dateKey))}</strong>${
-        stats ? ` · ${escapeHtml(stats)}` : ""
-      }</span>`
+      `<span class="weather-day-chip">${sprayStatusIconHtml(day.sprayDayStatus, true)}<span class="weather-day-chip-copy"><strong>${escapeHtml(
+        dayTitle(hour.dateKey)
+      )}</strong>${stats ? ` · ${escapeHtml(stats)}` : ""}${
+        sprayLabel
+          ? `<span class="weather-day-spray-label weather-day-spray-label--${String(
+              day.sprayDayStatus
+            ).toLowerCase()}">${escapeHtml(sprayLabel)}</span>`
+          : ""
+      }</span></span>`
     );
   }
 
@@ -110,6 +132,7 @@ function renderForecast(data) {
   if (summaries.length) {
     html += `<div class="weather-day-strip">${summaries.join("")}</div>`;
   }
+  html += sprayLegendHtml();
   html += `<div class="weather-scroll">`;
 
   lastDate = "";
@@ -117,16 +140,13 @@ function renderForecast(data) {
     const dayStart = hour.dateKey !== lastDate;
     lastDate = hour.dateKey;
     const wind = [hour.windDirection, hour.wind].filter(Boolean).join(" ");
-    const rain =
-      hour.precipMm != null
-        ? `${Number(hour.precipMm).toFixed(1)} mm rain`
-        : hour.precipChance == null
-          ? ""
-          : `${hour.precipChance}% rain`;
+    const rain = hourRainText(hour);
     const humidity = detailed && hour.humidity != null ? `${hour.humidity}% humidity` : "";
     const forecast = detailed
       ? `<p class="weather-hour-forecast">${escapeHtml(hour.shortForecast)}</p>`
       : "";
+    const sprayLabel = SPRAY_STATUS_LABELS[hour.sprayStatus] || "";
+    const sprayNote = sprayHourNote(hour);
     html += `<article class="weather-hour${detailed ? " weather-hour-detail" : ""}${
       dayStart ? " is-day-start" : ""
     }">
@@ -138,12 +158,210 @@ function renderForecast(data) {
       <p class="weather-hour-meta">${escapeHtml(wind)}</p>
       <p class="weather-hour-rain">${escapeHtml(rain)}</p>
       ${humidity ? `<p class="weather-hour-humidity">${escapeHtml(humidity)}</p>` : ""}
+      ${sprayStatusIconHtml(hour.sprayStatus, true)}
+      ${
+        sprayLabel
+          ? `<p class="weather-hour-spray weather-hour-spray--${String(hour.sprayStatus).toLowerCase()}" title="${escapeHtml(
+              sprayNote
+            )}">${escapeHtml(sprayLabel)}</p>`
+          : ""
+      }
     </article>`;
   }
 
   html += `</div>`;
   resultEl.innerHTML = html;
   resultEl.hidden = false;
+}
+
+function sprayLegendHtml() {
+  return `<div class="weather-spray-legend" aria-label="Application conditions">
+    <p class="weather-spray-legend-title">Fertilizer and pesticide conditions</p>
+    <div class="weather-spray-legend-items">
+      ${["GREEN", "YELLOW", "RED"]
+        .map(
+          (status) =>
+            `<span class="weather-spray-legend-item">${sprayStatusIconHtml(status, true)}<span>${escapeHtml(
+              SPRAY_STATUS_LABELS[status]
+            )}</span></span>`
+        )
+        .join("")}
+    </div>
+    <p class="weather-spray-legend-note">Any hour can be used when the weather allows. Always follow the product label.</p>
+  </div>`;
+}
+
+function sprayStatusIconHtml(status, compact) {
+  if (!status || !SPRAY_STATUS_LABELS[status]) return "";
+  const file = String(status).toLowerCase();
+  const label = SPRAY_STATUS_LABELS[status];
+  const ground = file === "red" ? '<span class="spray-status-ground" aria-hidden="true"></span>' : "";
+  const size = compact ? 40 : 81;
+  return `<span class="spray-status-stage spray-status-stage--${file}${
+    compact ? " spray-status-stage--legend weather-spray-stage" : ""
+  }"><img class="spray-status-icon" src="/portal/spray-status/${file}.png?v=20261127v218" alt="${escapeHtml(
+    label
+  )}" title="${escapeHtml(label)}" width="${size}" height="${size}" loading="lazy">${ground}</span>`;
+}
+
+function sprayHourNote(hour) {
+  return [...(hour.sprayReasons || []), ...(hour.sprayWarnings || []), ...(hour.sprayRecommendations || [])]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function attachSprayJudgment(forecast) {
+  const hours = forecast.hourly || [];
+  const judged = judgeSprayHours(hours);
+  for (let i = 0; i < hours.length; i++) {
+    hours[i].sprayStatus = judged[i].status;
+    hours[i].sprayReasons = judged[i].reasons;
+    hours[i].sprayWarnings = judged[i].warnings;
+    hours[i].sprayRecommendations = judged[i].recommendations;
+  }
+
+  const byDay = new Map();
+  for (const hour of hours) {
+    const list = byDay.get(hour.dateKey) || [];
+    list.push(hour.sprayStatus);
+    byDay.set(hour.dateKey, list);
+  }
+
+  for (const day of forecast.days || []) {
+    day.sprayDayStatus = aggregateSprayStatus(byDay.get(day.dateKey) || []);
+  }
+  return forecast;
+}
+
+function judgeSprayHours(hours) {
+  const rainLaterSameDay = hours.map(() => false);
+  const highTempDuration = hours.map(() => false);
+
+  let i = 0;
+  while (i < hours.length) {
+    let j = i + 1;
+    while (j < hours.length && hours[j].dateKey === hours[i].dateKey) j += 1;
+
+    let anyRainAfter = false;
+    for (let k = j - 1; k >= i; k--) {
+      rainLaterSameDay[k] = anyRainAfter;
+      if (hourPrecipMm(hours[k]) > MAX_PRECIP_OK_MM) anyRainAfter = true;
+    }
+
+    for (let k = i; k < j; k++) {
+      let streak = 0;
+      let maxStreak = 0;
+      for (let t = k + 1; t < j; t++) {
+        if (hourTempC(hours[t]) >= HIGH_TEMP_C) {
+          streak += 1;
+          maxStreak = Math.max(maxStreak, streak);
+        } else {
+          streak = 0;
+        }
+      }
+      highTempDuration[k] = maxStreak >= HIGH_TEMP_HOURS;
+    }
+    i = j;
+  }
+
+  return hours.map((hour, index) => {
+    const windMs = hourWindMs(hour);
+    const tempC = hourTempC(hour);
+    const precipMm = hourPrecipMm(hour);
+    let status = "GREEN";
+    const reasons = [];
+    const recommendations = [];
+    const warnings = [];
+
+    if (windMs > MAX_WIND_OK_MS) {
+      status = "RED";
+      reasons.push("Wind is too strong.");
+    } else if (windMs < MAX_WIND_FOLIAR_MS) {
+      recommendations.push("Wind is suitable for foliar fertilizer.");
+    }
+
+    if (precipMm > MAX_PRECIP_OK_MM) {
+      status = "RED";
+      reasons.push("Rain risk.");
+    }
+
+    if (tempC < MIN_TEMP_C || tempC > MAX_TEMP_C) {
+      status = "YELLOW";
+      reasons.push("Temperature caution.");
+    }
+
+    if (rainLaterSameDay[index]) {
+      warnings.push("Rain is forecast later today. Fertilizer or pesticide may wash off.");
+    }
+    if (highTempDuration[index]) {
+      warnings.push("Temperature stays at or above 86°F for 3 hours or more. Watch for fertilizer or pesticide burn.");
+    }
+    if (rainedWithinHours(hours, index, RAIN_AFTER_HOURS)) {
+      recommendations.push("Rain fell within the last 6 hours. This can be a good time for insecticide.");
+    }
+
+    return { status, reasons, warnings, recommendations };
+  });
+}
+
+function rainedWithinHours(hours, index, lookbackHours) {
+  const current = Date.parse(hours[index].time || "");
+  if (!Number.isFinite(current)) return false;
+  const limit = current - lookbackHours * 60 * 60 * 1000;
+
+  for (let i = index - 1; i >= 0; i--) {
+    const start = Date.parse(hours[i].time || "");
+    if (!Number.isFinite(start) || start < limit) break;
+    if (hourPrecipMm(hours[i]) > MAX_PRECIP_OK_MM) return true;
+  }
+  return false;
+}
+
+function aggregateSprayStatus(statuses) {
+  if (!statuses.length) return null;
+  let green = 0;
+  let yellow = 0;
+  let red = 0;
+  for (const status of statuses) {
+    if (status === "GREEN") green += 1;
+    else if (status === "YELLOW") yellow += 1;
+    else red += 1;
+  }
+  const total = green + yellow + red;
+  if (red >= Math.ceil(total / 2)) return "RED";
+  if (green >= 3) return "GREEN";
+  if (green >= 1 || yellow >= 1) return "YELLOW";
+  return "RED";
+}
+
+function hourWindMs(hour) {
+  if (hour.windMs != null && Number.isFinite(Number(hour.windMs))) return Number(hour.windMs);
+  return parseWindMph(hour.wind) / 2.23694;
+}
+
+function hourTempC(hour) {
+  if (hour.tempC != null && Number.isFinite(Number(hour.tempC))) return Number(hour.tempC);
+  return ((Number(hour.temperatureF) - 32) * 5) / 9;
+}
+
+function hourPrecipMm(hour) {
+  const value = Number(hour.precipMm);
+  return Number.isFinite(value) ? value : 0;
+}
+
+function parseWindMph(wind) {
+  const matches = String(wind || "").match(/\d+/g);
+  if (!matches) return 0;
+  return Math.max(...matches.map(Number));
+}
+
+function hourRainText(hour) {
+  const parts = [];
+  if (hour.precipChance != null) parts.push(`${hour.precipChance}% rain`);
+  if (hour.precipMm != null && (hour.precipChance == null || Number(hour.precipMm) > 0)) {
+    parts.push(`${mmToInches(hour.precipMm)} in`);
+  }
+  return parts.join(" · ");
 }
 
 function escapeHtml(value) {
@@ -158,6 +376,12 @@ function formatHourLabel(hour) {
   const suffix = hour >= 12 ? "PM" : "AM";
   const twelve = hour % 12 || 12;
   return `${twelve} ${suffix}`;
+}
+
+function mmToInches(mm) {
+  const inches = Number(mm) / 25.4;
+  if (!Number.isFinite(inches)) return "0.00";
+  return inches.toFixed(2);
 }
 
 function cToF(tempC) {
@@ -230,11 +454,14 @@ function adaptPortalForecast(data, place) {
     const hour = Number(row.hour);
     const windMph = msToMph(row.wind);
     return {
+      time: row.time || "",
       dateKey: row.dateKey,
       hour,
       hourLabel: formatHourLabel(hour),
       temperatureF: cToF(row.temp),
+      tempC: Number(row.temp),
       wind: `${windMph} mph`,
+      windMs: Number(row.wind) || 0,
       windDirection: "",
       precipChance: null,
       precipMm: Number(row.precip) || 0,
@@ -296,7 +523,7 @@ function setCredit(source) {
 
 function placeStatus(place, savedPlace) {
   const label = window.UsPortalSettings.formatPlace(savedPlace || place);
-  return place.fromPortal ? `Using the portal location: ${label}` : `Using the saved location: ${label}`;
+  return `Using the saved location: ${label}`;
 }
 
 async function loadForecast(place) {
@@ -319,7 +546,7 @@ async function loadForecast(place) {
       throw new Error(data.error || "The forecast could not be loaded.");
     }
 
-    const forecast = useNws ? data : adaptPortalForecast(data, place);
+    const forecast = attachSprayJudgment(useNws ? data : adaptPortalForecast(data, place));
     if (!forecast.hourly || forecast.hourly.length === 0) {
       throw new Error("The forecast could not be loaded.");
     }

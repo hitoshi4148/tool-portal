@@ -14,6 +14,13 @@ interface NwsPeriod {
   shortForecast?: string;
 }
 
+interface QpfInterval {
+  start: number;
+  end: number;
+  hours: number;
+  value: number;
+}
+
 export const onRequestGet: PagesFunction = async (context) => {
   try {
     const url = new URL(context.request.url);
@@ -25,7 +32,7 @@ export const onRequestGet: PagesFunction = async (context) => {
     }
     if (latitude < 15 || latitude > 72 || longitude < -180 || longitude > -60) {
       return json(
-        { success: false, error: "That point is outside the US coverage of this forecast." },
+        { success: false, error: "That location is outside the US coverage of this forecast." },
         400
       );
     }
@@ -37,16 +44,21 @@ export const onRequestGet: PagesFunction = async (context) => {
     const forecastUrl = properties.forecastHourly;
     const timeZone = properties.timeZone || "";
     if (!forecastUrl || !isTimeZone(timeZone)) {
-      return json({ success: false, error: "NWS has no forecast grid for this point." }, 502);
+      return json({ success: false, error: "The National Weather Service has no forecast for this location." }, 502);
     }
 
-    const forecast = await fetchNws(forecastUrl);
+    const gridUrl = typeof properties.forecastGridData === "string" ? properties.forecastGridData : "";
+    const [forecast, grid] = await Promise.all([
+      fetchNws(forecastUrl),
+      gridUrl ? fetchNws(gridUrl).catch(() => null) : Promise.resolve(null),
+    ]);
     const periods = Array.isArray(forecast?.properties?.periods)
       ? (forecast.properties.periods as NwsPeriod[])
       : [];
-    const hourly = takeNextHours(periods, timeZone, HOURS);
+    const qpf = readQpfIntervals(grid);
+    const hourly = takeNextHours(periods, timeZone, HOURS, qpf);
     if (hourly.length === 0) {
-      return json({ success: false, error: "NWS returned no hourly forecast for this point." }, 502);
+      return json({ success: false, error: "The National Weather Service returned no hourly forecast for this location." }, 502);
     }
 
     const relative = properties.relativeLocation?.properties || {};
@@ -69,7 +81,12 @@ export const onRequestGet: PagesFunction = async (context) => {
   }
 };
 
-function takeNextHours(periods: NwsPeriod[], timeZone: string, limit: number) {
+function takeNextHours(
+  periods: NwsPeriod[],
+  timeZone: string,
+  limit: number,
+  qpf: QpfInterval[]
+) {
   const now = Date.now() - 30 * 60 * 1000;
   const hours = [];
 
@@ -81,6 +98,9 @@ function takeNextHours(periods: NwsPeriod[], timeZone: string, limit: number) {
     const local = localParts(at, timeZone);
     const temperatureF =
       period.temperatureUnit === "C" ? (period.temperature * 9) / 5 + 32 : period.temperature;
+    const precipChance = numberOrNull(period.probabilityOfPrecipitation?.value);
+    const shortForecast = period.shortForecast || "";
+    const qpfMm = precipMmForHour(qpf, at.getTime());
 
     hours.push({
       time: at.toISOString(),
@@ -90,9 +110,10 @@ function takeNextHours(periods: NwsPeriod[], timeZone: string, limit: number) {
       temperatureF: Math.round(temperatureF),
       wind: period.windSpeed || "",
       windDirection: period.windDirection || "",
-      precipChance: numberOrNull(period.probabilityOfPrecipitation?.value),
+      precipChance,
+      precipMm: qpfMm ?? rainFallbackMm(shortForecast, precipChance),
       humidity: numberOrNull(period.relativeHumidity?.value),
-      shortForecast: period.shortForecast || "",
+      shortForecast,
       icon: period.icon || "",
       isDaytime: Boolean(period.isDaytime),
     });
@@ -134,6 +155,57 @@ function summarizeDays(
       shortForecast: mostCommon(rows.map((row) => row.shortForecast).filter(Boolean)),
     };
   });
+}
+
+function readQpfIntervals(grid: any): QpfInterval[] {
+  const values = Array.isArray(grid?.properties?.quantitativePrecipitation?.values)
+    ? grid.properties.quantitativePrecipitation.values
+    : [];
+  const intervals: QpfInterval[] = [];
+
+  for (const row of values) {
+    const validTime = typeof row?.validTime === "string" ? row.validTime : "";
+    const [startText, durationText] = validTime.split("/");
+    const start = new Date(startText || "").getTime();
+    const hours = durationHours(durationText || "");
+    const value = typeof row?.value === "number" && Number.isFinite(row.value) ? row.value : null;
+    if (!Number.isFinite(start) || hours <= 0 || value == null) continue;
+    intervals.push({
+      start,
+      end: start + hours * 60 * 60 * 1000,
+      hours,
+      value,
+    });
+  }
+
+  return intervals;
+}
+
+function precipMmForHour(intervals: QpfInterval[], hourStartMs: number) {
+  let best: QpfInterval | null = null;
+  for (const interval of intervals) {
+    if (hourStartMs < interval.start || hourStartMs >= interval.end) continue;
+    if (!best || interval.hours < best.hours) best = interval;
+  }
+  if (!best) return null;
+  return best.value / best.hours;
+}
+
+function durationHours(duration: string) {
+  const match = duration.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/);
+  if (!match) return 0;
+  const days = Number(match[1] || 0);
+  const hours = Number(match[2] || 0);
+  const minutes = Number(match[3] || 0);
+  const seconds = Number(match[4] || 0);
+  return days * 24 + hours + minutes / 60 + seconds / 3600;
+}
+
+function rainFallbackMm(shortForecast: string, precipChance: number | null) {
+  if (/rain|shower|drizzle|thunder/i.test(shortForecast) && (precipChance ?? 0) >= 50) {
+    return 0.3;
+  }
+  return 0;
 }
 
 function parseWindMph(wind: string) {
@@ -204,7 +276,7 @@ async function fetchNws(url: string) {
     },
   });
   if (!response.ok) {
-    throw new Error("NWS has no forecast grid for this point.");
+    throw new Error("The National Weather Service has no forecast for this location.");
   }
   return response.json() as Promise<any>;
 }

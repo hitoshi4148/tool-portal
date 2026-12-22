@@ -19,7 +19,7 @@ const DISEASE_GUIDES = {
     symptom:
       "Small, round, straw-colored spots about the size of a silver dollar. They can grow together into larger patches. A leaf lesion is hourglass-shaped with a reddish-brown border. In early morning dew, a fine cobweb of mycelium may lie on the spot. It is thinner than the cottony growth of Pythium.",
     control:
-      "Keep nitrogen adequate through the season. Remove dew by mowing, rolling, or poling. Long leaf wetness is what lets the spots expand, so do not leave the canopy wet for hours after the turf has been dry.",
+      "Keep nitrogen adequate through the season. Remove dew by mowing, or by dragging a hose or pole across the lawn. Long leaf wetness is what lets the spots expand, so do not leave the grass wet for hours after it has been dry.",
     fungicide:
       "DMI (FRAC 3), SDHI (FRAC 7), and QoI (FRAC 11) are the groups most often rotated. Dollar spot loses sensitivity quickly, including to DMIs, so change groups.",
     grasses: "Most cool-season and warm-season turfgrasses.",
@@ -43,7 +43,7 @@ const DISEASE_GUIDES = {
     control:
       "Skip heavy nitrogen during hot weather. Water early enough that the leaves are dry by evening. Keep air moving and thatch under control.",
     fungicide: "QoI (FRAC 11), SDHI (FRAC 7, including flutolanil), and DMI (FRAC 3). Change groups.",
-    grasses: "Cool-season grasses. Bentgrass and annual bluegrass greens are the usual concern.",
+    grasses: "Cool-season grasses. Bentgrass and annual bluegrass are the usual concern, especially on golf greens.",
     season: "Hot, humid summer weather.",
     conditions: "Nights that stay at or above about 68°F, with the leaves wet or the air near saturation.",
     window: "The night before that morning, from 8:00 p.m. through 5:00 a.m. local time.",
@@ -64,7 +64,7 @@ const DISEASE_GUIDES = {
       "Get water off the surface and out of the rootzone. Do not irrigate in the evening. Avoid a lush, wet canopy and excess nitrogen in hot weather.",
     fungicide:
       "Phenylamides such as mefenoxam (FRAC 4), cyazofamid (FRAC 21), some QoIs (FRAC 11), and phosphonates (FRAC P07). Phosphonates are used more on root infections. Phenylamide resistance occurs, so change groups.",
-    grasses: "Any green in this forecast can show a Pythium score. Foliar blight is most severe on lush cool-season turf.",
+    grasses: "Any lawn or green in this forecast can show a Pythium score. Foliar blight is most severe on lush cool-season turf.",
     season: "Hot, humid weather for foliar blight. Root rot also occurs in cool, wet soil.",
     conditions: "Standing water, poor drainage, and a canopy that stays wet. Foliar blight needs heat on top of that.",
     window: "The seven days ending on that morning. Each day uses its average temperature, not the afternoon high.",
@@ -75,7 +75,7 @@ const DISEASE_GUIDES = {
       "No such days is 0. One day is about 26. Three days is about 59. Seven days is about 88.",
     ],
     limit:
-      "Many superintendents do not call foliar-blight weather until nights stay warm and afternoons reach the upper 80s or 90s°F. A 77°F daily average is enough for this formula.",
+      "Many turf managers do not call foliar-blight weather until nights stay warm and afternoons reach the upper 80s or 90s°F. A 77°F daily average is enough for this formula.",
   },
   anthracnose: {
     name: "Anthracnose",
@@ -85,7 +85,7 @@ const DISEASE_GUIDES = {
       "Keep a light, steady supply of nitrogen through summer. Raising fertility during stress helps; starving the green does not. Raise the mowing height, use lightweight rolling when you still need speed, and limit wilt and extra mechanical wear.",
     fungicide:
       "Chlorothalonil (FRAC M5), where the label allows it on greens, is a common protectant. DMIs (FRAC 3) are used with it. QoI (FRAC 11) resistance is widespread on annual bluegrass, so a QoI alone is a weak plan.",
-    grasses: "Cool-season greens, especially annual bluegrass and creeping bentgrass.",
+    grasses: "Cool-season turf, especially annual bluegrass and creeping bentgrass.",
     season: "Summer heat, especially on annual bluegrass.",
     conditions: "Low nitrogen, a very low mowing height, wilt, and traffic make a hot spell worse.",
     window: "Up to ten days ending on that morning.",
@@ -96,7 +96,7 @@ const DISEASE_GUIDES = {
       "If the average humidity of the whole window is above 70%, it adds up to 10 points as humidity reaches 100%.",
     ],
     limit:
-      "A run of days above 86°F can score lower than a run of 77°F days, because those hotter days drop out of the temperature average. Superintendents watch sustained heat together with nitrogen rate and mowing height. This number knows only weather.",
+      "A run of days above 86°F can score lower than a run of 77°F days, because those hotter days drop out of the temperature average. Turf managers watch sustained heat together with nitrogen rate and mowing height. This number knows only weather.",
   },
   large_patch: {
     name: "Large patch",
@@ -106,7 +106,7 @@ const DISEASE_GUIDES = {
       "Improve drainage. Ease off nitrogen in late summer and fall while the soil is cooling. The useful fungicide window is fall, and sometimes spring, rather than midsummer.",
     fungicide:
       "QoI (FRAC 11), especially azoxystrobin, and SDHI (FRAC 7), especially flutolanil, are the groups used most. Some DMIs (FRAC 3) are labeled. Change groups.",
-    grasses: "Shown for bermudagrass and zoysiagrass greens.",
+    grasses: "Shown for bermudagrass and zoysiagrass.",
     season: "Fall, as growth slows, and again at spring green-up.",
     conditions:
       "Wet turf while soil temperature is about 50–70°F. This score uses air temperature in place of soil temperature.",
@@ -119,7 +119,7 @@ const DISEASE_GUIDES = {
       "Score = running total ÷ (days × 10) × 100. The day count in the divisor stops at 8. Eight days at 10 points is 100. A ninth or tenth scoring day can push the raw figure past 100, and the score stops at 100.",
     ],
     limit:
-      "Soil temperature is the measurement superintendents use for large patch. One warm or cold afternoon clears the whole total in this formula.",
+      "Soil temperature is the measurement turf managers use for large patch. One warm or cold afternoon clears the whole total in this formula.",
   },
   snow_mold: {
     name: "Snow mold",
@@ -129,7 +129,7 @@ const DISEASE_GUIDES = {
       "Avoid a heavy nitrogen application in late fall. Gray snow mold is treated before snow cover is expected to last. Pink snow mold can also need treatment in cool, wet weather with bare ground. This score stays blank on those snow-free mornings.",
     fungicide:
       "Winter protection is usually a mixture. Common pieces are iprodione (FRAC 2), chlorothalonil (FRAC M5), fludioxonil (FRAC 12), fluazinam (FRAC 29), and a DMI such as propiconazole (FRAC 3).",
-    grasses: "Cool-season turf. On greens, pink snow mold is the one seen more often. Gray snow mold is more typical under long-lasting snow on higher-cut turf.",
+    grasses: "Cool-season turf. On golf greens, pink snow mold is the one seen more often. Gray snow mold is more typical under long-lasting snow on higher-cut lawns.",
     season: "December, January, and February in this forecast.",
     conditions:
       "Gray snow mold needs snow that stays. Pink snow mold needs a cool, wet leaf, and snow is optional. A number appears only on a morning with snow cover or snow in the forecast.",
@@ -139,7 +139,7 @@ const DISEASE_GUIDES = {
     steps: [
       "The temperature part is 0 at or below 28°F (−2°C) and at or above 54°F (12°C). Between those, it rises to 50 at 37°F (3°C), then falls back to 0.",
       "Humidity at 80% adds 0. From there to 100% it rises evenly to 50.",
-      "Shown for cool-season greens in December, January, and February, and only when that morning has snow cover or forecast snow. A saved course uses any cool-season green in those months, and the snow rule still applies.",
+      "Shown for cool-season turf in December, January, and February, and only when that morning has snow cover or forecast snow. The snow rule still applies.",
     ],
     limit:
       "A cool, wet week with no snow can still be Microdochium patch weather. Those mornings are left blank here.",
@@ -194,19 +194,19 @@ function greensChoice(turf, timeZone) {
   const month = localParts(timeZone).month;
   const overseedSeason = month >= 10 || month <= 4;
   if (turf.overseed === "Yes" && overseedSeason) {
-    return { greens: "cool", label: "Overseeded greens" };
+    return { greens: "cool", label: "Overseeded turf" };
   }
   if (turf.coolGrass && turf.coolGrass !== "Unspecified") {
-    return { greens: "cool", label: "Cool-season greens" };
+    return { greens: "cool", label: "Cool-season turf" };
   }
   if (turf.warmGrass === "Bermudagrass") {
-    return { greens: "bermuda", label: "Bermudagrass greens" };
+    return { greens: "bermuda", label: "Bermudagrass" };
   }
   if (turf.warmGrass === "Zoysiagrass") {
-    return { greens: "zoysia", label: "Zoysiagrass greens" };
+    return { greens: "zoysia", label: "Zoysiagrass" };
   }
   if (turf.warmGrass && turf.warmGrass !== "Unspecified") {
-    return { greens: "other", label: "Warm-season greens" };
+    return { greens: "other", label: "Warm-season turf" };
   }
   return null;
 }
@@ -323,7 +323,7 @@ function renderForecast(data, timeZone, greensLabel) {
           <span>${escapeHtml(item.name)}</span>
           <span class="disease-actions">
             <button type="button" class="disease-info-btn" data-guide="${escapeHtml(item.id)}">Symptoms &amp; control</button>
-            <button type="button" class="disease-logic-btn" data-logic="${escapeHtml(item.id)}">Scoring</button>
+            <button type="button" class="disease-logic-btn" data-logic="${escapeHtml(item.id)}">How it's scored</button>
           </span>
         </div>
         ${scoreHtml(first)}
@@ -345,7 +345,7 @@ function renderForecast(data, timeZone, greensLabel) {
       <span>${escapeHtml(weatherLine(dayAfter))}</span>
     </div>
     ${rows || `<p class="disease-empty">Not enough weather for these mornings.</p>`}
-    <p class="disease-note">Scores are weather pressure from 0 to 100. They are not the chance of disease and not a spray recommendation.</p>
+    <p class="disease-note">Scores are weather pressure from 0 to 100. They are not the chance of disease, and they are not a pesticide recommendation.</p>
   </article>`;
   resultEl.hidden = false;
   animateScores();
@@ -461,7 +461,7 @@ function guideInfoHtml(id, guide) {
       <section class="disease-guide-section"><h3>Favorable conditions</h3><p>${escapeHtml(conditions)}</p></section>
     </div>
   </div>
-  <p class="disease-guide-note">Reference photo and field notes. The groups above are not a spray recommendation. Follow the label and local rules.</p>`;
+  <p class="disease-guide-note">Reference photo and field notes. The groups above are not a pesticide recommendation. Follow the product label and local rules.</p>`;
 }
 
 function guideLogicHtml(guide) {
@@ -477,8 +477,8 @@ function guideLogicHtml(guide) {
     ${guide.limit ? `<p class="disease-guide-note">${escapeHtml(guide.limit)}</p>` : ""}
     <h3>What the colors mean</h3>
     <ul class="disease-guide-colors">${colors}</ul>
-    <p class="disease-guide-note">The number is weather pressure from 0 to 100. It is not the chance of infection and not a spray threshold.</p>
-    <p class="disease-guide-note">The calculation uses Celsius. The forecast displays Fahrenheit. Hours are local time at the course. Forecast hours come from the National Weather Service. Recent observations come from the nearest NWS station, and earlier missing days come from NASA POWER. These formulas started from the Japan forecast. They are not a validated US model.</p>`;
+    <p class="disease-guide-note">The number is weather pressure from 0 to 100. It is not the chance of infection and not a pesticide threshold.</p>
+    <p class="disease-guide-note">The calculation uses Celsius. The forecast displays Fahrenheit. Hours are local time at your location. Forecast hours come from the National Weather Service. Recent observations come from the nearest NWS station, and earlier missing days come from NASA POWER. These formulas were adapted from a Japanese turf forecast. They are not a validated US model.</p>`;
 }
 
 function openGuide(id, kind, opener) {
