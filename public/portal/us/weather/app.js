@@ -4,6 +4,7 @@ const missingEl = document.querySelector("#place-missing");
 const errorEl = document.querySelector("#weather-error");
 const loadingEl = document.querySelector("#weather-loading");
 const resultEl = document.querySelector("#weather-result");
+const creditEl = document.querySelector("#weather-credit");
 const detailed = document.body.classList.contains("weather-detail");
 
 function setStatus(message) {
@@ -92,6 +93,7 @@ function renderForecast(data) {
       day.lowF != null ? `Low ${day.lowF}°F` : "",
       day.maxWindMph != null ? `Wind up to ${day.maxWindMph} mph` : "",
       day.maxPrecipChance != null ? `Rain chance ${day.maxPrecipChance}%` : "",
+      day.maxPrecipMm != null ? `Rain up to ${day.maxPrecipMm.toFixed(1)} mm` : "",
     ]
       .filter(Boolean)
       .join(" · ");
@@ -115,7 +117,12 @@ function renderForecast(data) {
     const dayStart = hour.dateKey !== lastDate;
     lastDate = hour.dateKey;
     const wind = [hour.windDirection, hour.wind].filter(Boolean).join(" ");
-    const rain = hour.precipChance == null ? "" : `${hour.precipChance}% rain`;
+    const rain =
+      hour.precipMm != null
+        ? `${Number(hour.precipMm).toFixed(1)} mm rain`
+        : hour.precipChance == null
+          ? ""
+          : `${hour.precipChance}% rain`;
     const humidity = detailed && hour.humidity != null ? `${hour.humidity}% humidity` : "";
     const forecast = detailed
       ? `<p class="weather-hour-forecast">${escapeHtml(hour.shortForecast)}</p>`
@@ -147,40 +154,194 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;");
 }
 
+function formatHourLabel(hour) {
+  const suffix = hour >= 12 ? "PM" : "AM";
+  const twelve = hour % 12 || 12;
+  return `${twelve} ${suffix}`;
+}
+
+function cToF(tempC) {
+  return Math.round((Number(tempC) * 9) / 5 + 32);
+}
+
+function msToMph(windMs) {
+  return Math.max(0, Math.round(Number(windMs) * 2.23694));
+}
+
+function sunEventJstHour(dateKey, lat, lon, rising) {
+  const [year, month, day] = String(dateKey).split("-").map(Number);
+  if (!year || !month || !day) return null;
+
+  const rad = Math.PI / 180;
+  const zenith = 90.833;
+  const n1 = Math.floor((275 * month) / 9);
+  const n2 = Math.floor((month + 9) / 12);
+  const n3 = 1 + Math.floor((year - 4 * Math.floor(year / 4) + 2) / 3);
+  const dayOfYear = n1 - n2 * n3 + day - 30;
+  const lngHour = lon / 15;
+  const t = rising ? dayOfYear + (6 - lngHour) / 24 : dayOfYear + (18 - lngHour) / 24;
+  const meanAnomaly = 0.9856 * t - 3.289;
+  let trueLong =
+    meanAnomaly + 1.916 * Math.sin(meanAnomaly * rad) + 0.02 * Math.sin(2 * meanAnomaly * rad) + 282.634;
+  trueLong = ((trueLong % 360) + 360) % 360;
+  let rightAscension = Math.atan(0.91764 * Math.tan(trueLong * rad)) / rad;
+  rightAscension = ((rightAscension % 360) + 360) % 360;
+  const longQuad = Math.floor(trueLong / 90) * 90;
+  const ascQuad = Math.floor(rightAscension / 90) * 90;
+  rightAscension = (rightAscension + (longQuad - ascQuad)) / 15;
+  const sinDec = 0.39782 * Math.sin(trueLong * rad);
+  const cosDec = Math.cos(Math.asin(sinDec));
+  const cosHour =
+    (Math.cos(zenith * rad) - sinDec * Math.sin(lat * rad)) / (cosDec * Math.cos(lat * rad));
+  if (cosHour > 1 || cosHour < -1) return null;
+
+  let hourAngle = rising ? 360 - Math.acos(cosHour) / rad : Math.acos(cosHour) / rad;
+  hourAngle /= 15;
+  const localMean = hourAngle + rightAscension - 0.06571 * t - 6.622;
+  let utcHour = localMean - lngHour;
+  utcHour = ((utcHour % 24) + 24) % 24;
+  return (utcHour + 9) % 24;
+}
+
+function isNightHour(hour, dateKey, lat, lon) {
+  const latitude = Number(lat);
+  const longitude = Number(lon);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+    return hour < 6 || hour >= 18;
+  }
+  const sunrise = sunEventJstHour(dateKey, latitude, longitude, true);
+  const sunset = sunEventJstHour(dateKey, latitude, longitude, false);
+  if (sunrise === null || sunset === null) {
+    return hour < 6 || hour >= 18;
+  }
+  return hour < sunrise || hour >= sunset;
+}
+
+function portalForecastText(condition) {
+  if (condition === "雨強め") return "Rain";
+  if (condition === "弱い雨") return "Light rain";
+  if (condition === "くもり") return "Cloudy";
+  if (condition === "晴れ") return "Clear";
+  return condition || "Weather";
+}
+
+function adaptPortalForecast(data, place) {
+  const hourly = (data.hourly || []).map((row) => {
+    const hour = Number(row.hour);
+    const windMph = msToMph(row.wind);
+    return {
+      dateKey: row.dateKey,
+      hour,
+      hourLabel: formatHourLabel(hour),
+      temperatureF: cToF(row.temp),
+      wind: `${windMph} mph`,
+      windDirection: "",
+      precipChance: null,
+      precipMm: Number(row.precip) || 0,
+      humidity: row.humidity == null ? null : Math.round(Number(row.humidity)),
+      shortForecast: portalForecastText(row.condition),
+      icon: "",
+      isDaytime: !isNightHour(hour, row.dateKey, place.lat, place.lon),
+    };
+  });
+
+  const grouped = new Map();
+  for (const hour of hourly) {
+    const list = grouped.get(hour.dateKey) || [];
+    list.push(hour);
+    grouped.set(hour.dateKey, list);
+  }
+
+  const days = [...grouped.entries()].map(([dateKey, rows]) => {
+    const temps = rows.map((row) => row.temperatureF);
+    const winds = rows.map((row) => Number(String(row.wind).replace(" mph", "")));
+    const rains = rows.map((row) => row.precipMm);
+    return {
+      dateKey,
+      highF: Math.max(...temps),
+      lowF: Math.min(...temps),
+      maxWindMph: Math.max(...winds),
+      maxPrecipChance: null,
+      maxPrecipMm: Math.max(...rains),
+    };
+  });
+
+  return {
+    success: true,
+    location: {
+      lat: place.lat,
+      lon: place.lon,
+      city: "",
+      state: "",
+      timeZone: "Asia/Tokyo",
+      placeName: place.placeName || "",
+      label: place.label || "",
+    },
+    hourly,
+    days,
+    source: "MET Norway",
+  };
+}
+
+function setCredit(source) {
+  if (!creditEl) return;
+  if (source === "MET Norway") {
+    creditEl.innerHTML =
+      'Forecast hours come from <a href="https://www.met.no/" target="_blank" rel="noopener noreferrer">MET Norway</a>.';
+    return;
+  }
+  creditEl.innerHTML =
+    'Forecast hours come from the <a href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer">National Weather Service</a>.';
+}
+
+function placeStatus(place, savedPlace) {
+  const label = window.UsPortalSettings.formatPlace(savedPlace || place);
+  return place.fromPortal ? `Using the portal location: ${label}` : `Using the saved location: ${label}`;
+}
+
 async function loadForecast(place) {
   if (!resultEl) return;
   showError("");
   if (missingEl) missingEl.hidden = true;
   resultEl.hidden = true;
   setLoading(true);
-  setStatus(`Using the saved location: ${window.UsPortalSettings.formatPlace(place)}`);
+  setStatus(placeStatus(place));
 
   try {
+    const useNws = window.UsPortalSettings.isNwsCoverage(place.lat, place.lon);
     const response = await fetch(
-      `/portal/us/api/weather?lat=${encodeURIComponent(place.lat)}&lon=${encodeURIComponent(place.lon)}`
+      useNws
+        ? `/portal/us/api/weather?lat=${encodeURIComponent(place.lat)}&lon=${encodeURIComponent(place.lon)}`
+        : `/portal/api/weather?lat=${encodeURIComponent(place.lat)}&lon=${encodeURIComponent(place.lon)}`
     );
     const data = await response.json();
     if (!response.ok || !data.success) {
       throw new Error(data.error || "The forecast could not be loaded.");
     }
 
-    window.UsPortalSettings.writePlace({
-      ...place,
-      lat: place.lat,
-      lon: place.lon,
-      city: data.location.city || place.city || "",
-      state: data.location.state || place.state || "",
-      timeZone: data.location.timeZone || place.timeZone || "",
-      label: place.label || "",
-    });
+    const forecast = useNws ? data : adaptPortalForecast(data, place);
+    if (!forecast.hourly || forecast.hourly.length === 0) {
+      throw new Error("The forecast could not be loaded.");
+    }
+    if (useNws && !place.fromPortal) {
+      window.UsPortalSettings.writePlace({
+        ...place,
+        lat: place.lat,
+        lon: place.lon,
+        city: data.location.city || place.city || "",
+        state: data.location.state || place.state || "",
+        timeZone: data.location.timeZone || place.timeZone || "",
+        label: place.label || "",
+      });
+    }
 
-    setStatus(
-      `Using the saved location: ${window.UsPortalSettings.formatPlace(window.UsPortalSettings.readPlace())}`
-    );
+    const savedPlace = place.fromPortal ? place : window.UsPortalSettings.readPlace();
+    setStatus(placeStatus(place, savedPlace));
+    setCredit(forecast.source || (useNws ? "National Weather Service" : "MET Norway"));
     renderForecast({
-      ...data,
+      ...forecast,
       location: {
-        ...data.location,
+        ...forecast.location,
         placeName: place.placeName || "",
         label: place.label || "",
       },
@@ -194,7 +355,7 @@ async function loadForecast(place) {
 }
 
 function startWeather() {
-  const saved = window.UsPortalSettings.readPlace();
+  const saved = window.UsPortalSettings.readWeatherPlace();
   if (saved) {
     loadForecast(saved);
   } else if (missingEl) {

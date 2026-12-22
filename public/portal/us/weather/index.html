@@ -57,15 +57,15 @@
 
       <p id="place-status" class="place-status" role="status"></p>
       <p id="place-missing" class="place-missing" hidden>
-        Set your turf settings on <a href="/portal/us/">Lawnera</a> first. The weather uses that saved point.
+        Set your turf settings on <a href="/portal/us/">Lawnera</a>, or save a location on the Japanese portal. The weather uses that saved point.
       </p>
       <p id="weather-error" class="weather-error" hidden></p>
-      <p id="weather-loading" class="weather-loading" hidden>Loading the National Weather Service forecast…</p>
+      <p id="weather-loading" class="weather-loading" hidden>Loading the forecast…</p>
 
       <section id="weather-result" class="weather-result" hidden aria-live="polite"></section>
 
       <footer class="site-footer">
-        <p class="weather-credit">
+        <p class="weather-credit" id="weather-credit">
           Forecast hours come from the
           <a href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer">National Weather Service</a>.
         </p>
@@ -85,7 +85,7 @@
           <span class="footer-gp-name">Growth &amp; Progress</span>
           <span class="footer-gp-ja">グロウアンドプログレス</span>
         </a>
-        <p class="footer-version">Version 0.2.11</p>
+        <p class="footer-version">Version 0.2.12</p>
       </footer>
     </main>
     <script src="/portal/us/settings.js"></script>

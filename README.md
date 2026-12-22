@@ -27,7 +27,7 @@ Wix ホームページ（https://www.turf-tools.jp/）は DNS 経由で従来ど
 | パス | 内容 |
 |------|------|
 | `/portal/` | 芝しごとポータル TOP |
-| `/portal/us/` | Lawnera（米国版ポータル。48時間天気と病害予報。試験運用） |
+| `/portal/us/` | Lawnera（米国版ポータル。48時間天気と病害予報。試験運用。天気は Lawnera 未設定時に日本語ポータルの地点を引き継ぐ） |
 | `/portal/spray/` | ピンポイント天気で芝しごと |
 | `/portal/rac/` | 楽RAC農薬ローテ（D1 農薬検索 API・案A UI） |
 | `/portal/api/pesticides/*` | 農薬検索 API（presets / search / 詳細 / ローテ） |
@@ -350,6 +350,12 @@ dashboard の `sprayForecast`（GREEN / YELLOW / RED）から、各日の日本�
 略称（例: ○○CC）は「施設名の略称」から追加する。保存せず、その画面を開いている間だけ有効。施設名が空のときはリンクを出さず、「設定で施設名を入れてください」と出す。ニュースと施設の評判の高さは同じで、はみ出した一覧は枠の中でスクロールする。
 
 ## 変更履歴
+
+### Lawnera v0.2.12（2026-12）
+
+- `/portal/us/` と `/portal/us/weather/` の48時間天気は、Lawnera の地点が未保存なら日本語ポータルの `portalSettings` を使う
+- 引き継いだ地点が NWS の対象外なら、日本語ポータルと同じ MET Norway の予報を °F と mph で表示する
+- Lawnera で地点を保存してある場合は、その地点を優先する
 
 ### ポータル TOP v1.11.5（2026-12）
 

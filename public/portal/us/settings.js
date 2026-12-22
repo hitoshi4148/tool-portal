@@ -41,7 +41,58 @@ function readUsPortalPlace() {
     timeZone: settings.timeZone || "",
     label: settings.label || "",
     placeName: settings.placeName || "",
+    fromPortal: false,
   };
+}
+
+function readJapanesePortalSettings() {
+  const row = document.cookie
+    .split(";")
+    .map((item) => item.trim())
+    .find((item) => item.startsWith("portalSettings="));
+  if (!row) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(decodeURIComponent(row.slice("portalSettings=".length)));
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function readJapanesePortalPlace() {
+  const settings = readJapanesePortalSettings();
+  if (!settings) {
+    return null;
+  }
+
+  const lat = Number(settings.lat);
+  const lon = Number(settings.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+    return null;
+  }
+
+  const placeName = String(settings.facilityName || settings.locationName || "").trim();
+  return {
+    lat,
+    lon,
+    city: "",
+    state: "",
+    timeZone: "",
+    label: String(settings.locationName || "").trim(),
+    placeName,
+    fromPortal: true,
+  };
+}
+
+function readWeatherPlace() {
+  return readUsPortalPlace() || readJapanesePortalPlace();
+}
+
+function isNwsCoverage(lat, lon) {
+  return lat >= 15 && lat <= 72 && lon >= -180 && lon <= -60;
 }
 
 function readUsPortalTurf() {
@@ -91,8 +142,10 @@ window.UsPortalSettings = {
   read: readUsPortalSettings,
   write: writeUsPortalSettings,
   readPlace: readUsPortalPlace,
+  readWeatherPlace: readWeatherPlace,
   writePlace: writeUsPortalPlace,
   readTurf: readUsPortalTurf,
   formatPlace: formatUsPortalPlace,
+  isNwsCoverage: isNwsCoverage,
   isDevMode: isUsPortalDevMode,
 };
