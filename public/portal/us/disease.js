@@ -601,7 +601,7 @@ function guideInfoHtml(id, guide) {
   const fungicideRows = view.fungicides || [];
   return `<div class="disease-guide-layout">
     <div>
-      <img class="disease-guide-photo" src="https://turf-disease-forecast.pages.dev/images/${escapeHtml(
+      <img class="disease-guide-photo" src="/portal/us/risk/images/${escapeHtml(
         id
       )}.jpg" alt="Reference photo of ${escapeHtml(guide.name)}" width="320" height="240" />
     </div>
@@ -685,11 +685,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 function diseaseForecastBase() {
-  const host = location.hostname;
-  if (host === "127.0.0.1" || host === "localhost") {
-    return "http://127.0.0.1:8790/";
-  }
-  return "https://turf-disease-forecast.pages.dev/";
+  return `${location.origin}/portal/us/risk/`;
 }
 
 function updateDiseaseMoreLink() {

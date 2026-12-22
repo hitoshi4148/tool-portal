@@ -14,6 +14,7 @@
 | https://www.turf-tools.jp/portal/risk/ | 病害リスク予報（本番） |
 | https://www.turf-tools.jp/portal/turfpool/ | 芝しごと・ターフプール（本番） |
 | https://www.turf-tools.jp/portal/us/ | Lawnera（米国版ポータル・試験運用） |
+| https://www.turf-tools.jp/portal/us/risk/ | Turf Disease Forecast（米国版病害予報・試験運用） |
 | https://www.turf-tools.jp/aihelpdesk/ | 芝しごと・AI相談室（別 Worker・同一ホスト） |
 | https://tool-portal-9y2.pages.dev/portal/ | Pages 直接 URL（検証・フォールバック用） |
 
@@ -28,6 +29,7 @@ Wix ホームページ（https://www.turf-tools.jp/）は DNS 経由で従来ど
 |------|------|
 | `/portal/` | 芝しごとポータル TOP |
 | `/portal/us/` | Lawnera（米国版ポータル。家庭の芝生、ゴルフ場、スポーツフィールド向け。48時間天気、散布の向き不向き、病害予報、成長能、3D Lawn Map。試験運用。天気と成長能は Lawnera 未設定時に日本語ポータルの地点を引き継ぐ） |
+| `/portal/us/risk/` | Turf Disease Forecast（米国版の病害予報。Lawnera の More details から開く） |
 | `/portal/spray/` | ピンポイント天気で芝しごと |
 | `/portal/rac/` | 楽RAC農薬ローテ（D1 農薬検索 API・案A UI） |
 | `/portal/api/pesticides/*` | 農薬検索 API（presets / search / 詳細 / ローテ） |
@@ -351,6 +353,17 @@ dashboard の `sprayForecast`（GREEN / YELLOW / RED）から、各日の日本�
 
 ## 変更履歴
 
+### Lawnera v0.2.23（2026-12）
+
+- Turf Disease Forecast の公開 URL を `/portal/us/risk/` にする
+- Lawnera の **More details** と病害の参考写真も、このパスを使う
+
+### Lawnera v0.2.22（2026-12）
+
+- 設定画面では **Use my location** を大きく出し、緯度・経度の入力欄は出さない
+- 位置が決まると緯度・経度を表示する
+- 試験や別地点の指定は、目立たない **Advanced settings** から緯度・経度を入れる
+
 ### Lawnera v0.2.21（2026-12）
 
 - `/portal/us/` の写真マップの見出しを **3D Lawn Map** にする
@@ -373,7 +386,7 @@ dashboard の `sprayForecast`（GREEN / YELLOW / RED）から、各日の日本�
 ### Lawnera v0.2.19（2026-12）
 
 - Turf Disease Forecast の **More details** は、Lawnera に保存した地点・芝種・オーバーシードを渡して開く
-- ローカルでは `http://127.0.0.1:8790/`、本番では `https://turf-disease-forecast.pages.dev/` へ渡す
+- ローカルでは `http://127.0.0.1:8788/portal/us/risk/`、本番では `https://www.turf-tools.jp/portal/us/risk/` へ渡す
 
 ### Lawnera v0.2.18（2026-12）
 
@@ -916,6 +929,8 @@ npm run dev
 - http://127.0.0.1:8788/portal/spray/
 - http://127.0.0.1:8788/portal/rac/
 - http://127.0.0.1:8788/portal/risk/
+- http://127.0.0.1:8788/portal/us/
+- http://127.0.0.1:8788/portal/us/risk/
 
 AI質問箱をローカルで試す場合、`.dev.vars` の `HELPDESK_CHAT_URL`（未設定なら本番の `/aihelpdesk/api/chat`）へ Pages Function が中継します。ブラウザが `Accept: text/event-stream` なら Function は SSE をそのまま流します。
 

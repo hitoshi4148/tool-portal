@@ -16,6 +16,13 @@ const lonInput = document.querySelector("#lon");
 const warmSelect = document.querySelector("#warm-grass");
 const coolSelect = document.querySelector("#cool-grass");
 const locateButton = document.querySelector("#use-location");
+const coordsEl = document.querySelector("#location-coords");
+const advancedOpen = document.querySelector("#advanced-location-open");
+const advancedPanel = document.querySelector("#advanced-location");
+const advancedLat = document.querySelector("#advanced-lat");
+const advancedLon = document.querySelector("#advanced-lon");
+const advancedApply = document.querySelector("#advanced-location-apply");
+const advancedError = document.querySelector("#advanced-location-error");
 const statusEl = document.querySelector("#location-status");
 const errorEl = document.querySelector("#location-error");
 const devPanel = document.querySelector("#dev-location");
@@ -41,6 +48,7 @@ function fillForm() {
   if (placeNameInput) placeNameInput.value = turf.placeName;
   if (latInput) latInput.value = place ? String(place.lat) : "";
   if (lonInput) lonInput.value = place ? String(place.lon) : "";
+  showCoordinates(place ? place.lat : NaN, place ? place.lon : NaN);
   if (warmSelect) warmSelect.value = turf.warmGrass;
   if (coolSelect) coolSelect.value = turf.coolGrass;
   const overseed = document.querySelector(`input[name="overseed"][value="${turf.overseed}"]`);
@@ -59,17 +67,48 @@ function renderSettingsUi() {
   if (showForm) fillForm();
 }
 
+function showCoordinates(lat, lon) {
+  if (!coordsEl) return;
+  const hasPoint = Number.isFinite(lat) && Number.isFinite(lon);
+  coordsEl.hidden = !hasPoint;
+  coordsEl.textContent = hasPoint ? `Location set: ${lat}, ${lon}` : "";
+}
+
+function readCoordinate(value) {
+  if (value == null || String(value).trim() === "") return NaN;
+  return Number(value);
+}
+
 function fillCoordinates(lat, lon, label = "") {
   if (latInput) latInput.value = String(lat);
   if (lonInput) lonInput.value = String(lon);
   pendingLabel = label;
+  showCoordinates(lat, lon);
+}
+
+function closeAdvanced() {
+  if (advancedPanel) advancedPanel.hidden = true;
+  document.body.classList.remove("advanced-location-open");
+}
+
+function openAdvanced() {
+  if (!advancedPanel) return;
+  if (advancedLat) advancedLat.value = latInput?.value || "";
+  if (advancedLon) advancedLon.value = lonInput?.value || "";
+  if (advancedError) {
+    advancedError.hidden = true;
+    advancedError.textContent = "";
+  }
+  advancedPanel.hidden = false;
+  document.body.classList.add("advanced-location-open");
+  advancedLat?.focus();
 }
 
 async function saveSettings() {
-  const lat = Number(latInput.value);
-  const lon = Number(lonInput.value);
+  const lat = readCoordinate(latInput.value);
+  const lon = readCoordinate(lonInput.value);
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
-    showError("Enter a latitude and longitude.");
+    showError("Tap Use my location, or open Advanced settings to enter a place.");
     return;
   }
 
@@ -135,13 +174,36 @@ locateButton?.addEventListener("click", () => {
         Number(position.coords.longitude.toFixed(4))
       );
       showError("");
-      setStatus("Location filled. Save settings to keep it.");
+      setStatus("Location set. Save settings to keep it.");
     },
     () => {
-      showError("The location could not be read.");
+      showError("The location could not be read. Open Advanced settings to enter a place.");
       setStatus("");
     }
   );
+});
+
+advancedOpen?.addEventListener("click", openAdvanced);
+advancedApply?.addEventListener("click", () => {
+  const lat = readCoordinate(advancedLat?.value);
+  const lon = readCoordinate(advancedLon?.value);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+    if (advancedError) {
+      advancedError.hidden = false;
+      advancedError.textContent = "Enter a latitude and longitude.";
+    }
+    return;
+  }
+  fillCoordinates(lat, lon);
+  showError("");
+  setStatus("Location set. Save settings to keep it.");
+  closeAdvanced();
+});
+advancedPanel?.addEventListener("click", (event) => {
+  if (event.target.closest("[data-close-advanced]")) closeAdvanced();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && advancedPanel && !advancedPanel.hidden) closeAdvanced();
 });
 
 openButton?.addEventListener("click", () => {

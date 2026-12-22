@@ -268,8 +268,137 @@ main {
   display: none;
 }
 
-.location-form {
-  grid-template-columns: 1fr 1fr;
+.location-pick {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.use-location {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--us-green);
+  border-radius: 0.45rem;
+  background: var(--us-green);
+  color: #fff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.location-coords {
+  margin: 0;
+  color: var(--us-fairway);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.advanced-location-open {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--us-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.advanced-location[hidden] {
+  display: none;
+}
+
+.advanced-location {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.advanced-location-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(28, 36, 28, 0.45);
+}
+
+.advanced-location-panel {
+  position: relative;
+  width: min(24rem, 100%);
+  padding: 0.9rem 1rem 1rem;
+  border-radius: 0.8rem;
+  background: var(--us-card);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+}
+
+.advanced-location-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.advanced-location-header h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.advanced-location-close {
+  border: 0;
+  background: transparent;
+  color: var(--us-ink);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.advanced-location-panel label {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.advanced-location-panel input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--us-line);
+  border-radius: 0.4rem;
+  font: inherit;
+  font-weight: 400;
+}
+
+.advanced-location-panel .location-actions {
+  margin-top: 0.75rem;
+}
+
+.advanced-location-panel .primary,
+.advanced-location-panel .secondary {
+  padding: 0.45rem 0.8rem;
+  border-radius: 0.4rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.advanced-location-panel .primary {
+  border: 1px solid var(--us-green);
+  background: var(--us-green);
+  color: #fff;
+}
+
+.advanced-location-panel .secondary {
+  border: 1px solid var(--us-green);
+  background: #fff;
+  color: var(--us-green);
+}
+
+body.advanced-location-open {
+  overflow: hidden;
 }
 
 .turf-settings-form label,

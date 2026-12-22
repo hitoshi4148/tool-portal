@@ -76,24 +76,18 @@
 
       <section class="turf-settings" id="turf-settings" aria-labelledby="turf-settings-heading" hidden>
         <h2 id="turf-settings-heading">Your lawn settings</h2>
-        <p class="settings-help">Using my location is the easiest start. Warm-season grasses grow in summer heat. Cool-season grasses grow best in spring and fall.</p>
+        <p class="settings-help">Tap Use my location to start. Warm-season grasses grow in summer heat. Cool-season grasses grow best in spring and fall.</p>
         <form id="turf-settings-form" class="turf-settings-form">
           <label>
             Location name
             <input id="place-name" name="placeName" type="text" maxlength="80" placeholder="Example: Home lawn" />
           </label>
-          <div class="location-form">
-            <label>
-              Latitude
-              <input id="lat" name="lat" type="number" step="0.0001" inputmode="decimal" required />
-            </label>
-            <label>
-              Longitude
-              <input id="lon" name="lon" type="number" step="0.0001" inputmode="decimal" required />
-            </label>
-            <div class="location-actions">
-              <button type="button" id="use-location" class="secondary">Use my location</button>
-            </div>
+          <div class="location-pick">
+            <button type="button" id="use-location" class="use-location">Use my location</button>
+            <p id="location-coords" class="location-coords" hidden></p>
+            <button type="button" id="advanced-location-open" class="advanced-location-open">Advanced settings</button>
+            <input id="lat" name="lat" type="hidden" />
+            <input id="lon" name="lon" type="hidden" />
           </div>
           <label>
             Warm-season grass
@@ -151,6 +145,30 @@
         </form>
       </section>
 
+      <div id="advanced-location" class="advanced-location" hidden>
+        <div class="advanced-location-backdrop" data-close-advanced></div>
+        <div class="advanced-location-panel" role="dialog" aria-modal="true" aria-labelledby="advanced-location-title">
+          <header class="advanced-location-header">
+            <h2 id="advanced-location-title">Advanced settings</h2>
+            <button type="button" class="advanced-location-close" data-close-advanced aria-label="Close">×</button>
+          </header>
+          <p class="settings-help">Enter a latitude and longitude when you need a test point or a place other than this device.</p>
+          <label>
+            Latitude
+            <input id="advanced-lat" type="number" step="0.0001" inputmode="decimal" />
+          </label>
+          <label>
+            Longitude
+            <input id="advanced-lon" type="number" step="0.0001" inputmode="decimal" />
+          </label>
+          <div class="location-actions">
+            <button type="button" id="advanced-location-apply" class="primary">Use these coordinates</button>
+            <button type="button" class="secondary" data-close-advanced>Cancel</button>
+          </div>
+          <p id="advanced-location-error" class="location-error" hidden></p>
+        </div>
+      </div>
+
       <section class="weather-section" aria-labelledby="weather-heading">
         <div class="weather-section-head">
           <h2 id="weather-heading">48-Hour Weather</h2>
@@ -171,9 +189,7 @@
           <a
             id="disease-more-link"
             class="weather-more-link"
-            href="https://turf-disease-forecast.pages.dev/"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/portal/us/risk/"
           >
             More details
           </a>
@@ -300,7 +316,7 @@
           <span class="footer-gp-name">Growth &amp; Progress</span>
           <span class="footer-gp-ja">グロウアンドプログレス</span>
         </a>
-        <p class="footer-version">Version 0.2.21</p>
+        <p class="footer-version">Version 0.2.23</p>
       </footer>
     </main>
     <script src="/portal/us/settings.js"></script>
