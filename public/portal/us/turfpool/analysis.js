@@ -61,9 +61,9 @@ export function pitchPointOrder(mode) {
 }
 
 export const METRIC_IDS = [
-  "gcp",
-  "exg",
   "vari",
+  "exg",
+  "gcp",
   "colorUniformity",
   "textureQuality",
 ];
@@ -73,7 +73,7 @@ export const METRIC_LABELS = {
   exg: "ExG Turf greenness",
   vari: "VARI Turf vigor",
   colorUniformity: "Color Uniformity",
-  textureQuality: "Texture Quality",
+  textureQuality: "Surface smoothness",
 };
 
 export function formatMetricValue(_metric, value) {

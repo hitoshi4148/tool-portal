@@ -9,10 +9,19 @@
 
 .turfpool-lead,
 .turfpool-privacy,
-.turfpool-status {
+.turfpool-status,
+.turfpool-steps {
   margin: 0.35rem 0 0;
   color: var(--us-muted);
   font-size: 0.82rem;
+}
+
+.turfpool-steps {
+  padding-left: 1.15rem;
+}
+
+.turfpool-steps li + li {
+  margin-top: 0.18rem;
 }
 
 .turfpool-privacy {
@@ -400,6 +409,21 @@
   height: 18rem;
 }
 
+.turfpool-orbit-hint {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.5rem;
+  z-index: 2;
+  margin: 0;
+  padding: 0.28rem 0.45rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.35rem;
+  background: rgba(16, 32, 22, 0.82);
+  color: #f6f3eb;
+  font-size: 0.68rem;
+  pointer-events: none;
+}
+
 .turfpool-legend {
   position: absolute;
   top: 0.5rem;
@@ -535,6 +559,12 @@
 .turfpool-camera-foot {
   padding: 0.85rem;
   text-align: center;
+}
+
+.turfpool-camera-shot-label {
+  margin: 0.4rem 0 0;
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
 .turfpool-camera-shot {

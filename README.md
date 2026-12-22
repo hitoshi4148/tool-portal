@@ -27,7 +27,7 @@ Wix ホームページ（https://www.turf-tools.jp/）は DNS 経由で従来ど
 | パス | 内容 |
 |------|------|
 | `/portal/` | 芝しごとポータル TOP |
-| `/portal/us/` | Lawnera（米国版ポータル。家庭の芝生とゴルフ場向け。48時間天気、散布の向き不向き、病害予報、成長能、ターフプール。試験運用。天気と成長能は Lawnera 未設定時に日本語ポータルの地点を引き継ぐ） |
+| `/portal/us/` | Lawnera（米国版ポータル。家庭の芝生、ゴルフ場、スポーツフィールド向け。48時間天気、散布の向き不向き、病害予報、成長能、3D Lawn Map。試験運用。天気と成長能は Lawnera 未設定時に日本語ポータルの地点を引き継ぐ） |
 | `/portal/spray/` | ピンポイント天気で芝しごと |
 | `/portal/rac/` | 楽RAC農薬ローテ（D1 農薬検索 API・案A UI） |
 | `/portal/api/pesticides/*` | 農薬検索 API（presets / search / 詳細 / ローテ） |
@@ -350,6 +350,17 @@ dashboard の `sprayForecast`（GREEN / YELLOW / RED）から、各日の日本�
 略称（例: ○○CC）は「施設名の略称」から追加する。保存せず、その画面を開いている間だけ有効。施設名が空のときはリンクを出さず、「設定で施設名を入れてください」と出す。ニュースと施設の評判の高さは同じで、はみ出した一覧は枠の中でスクロールする。
 
 ## 変更履歴
+
+### Lawnera v0.2.21（2026-12）
+
+- `/portal/us/` の写真マップの見出しを **3D Lawn Map** にする
+- 操作説明を、初めての人でも手順が追える短い英語にする
+- 3D 表示の Show メニューと説明は VARI を先頭にし、初期表示も VARI にする
+- 3D ビューに、ドラッグで回せてスクロールやピンチで拡大できることを示す表示を置く
+- 指標の計算式に **How it is calculated** の見出しを付け、Texture Quality を **Surface smoothness** にする
+- ページ上部の一文と、設定の Using my location の英語を現状に合わせる
+- Turf Disease Forecast の Symptoms & control と How it's scored は、表と短い式で見やすくする
+- ページ上部の一文を、家庭の芝生、ゴルフ場、スポーツフィールド向けにする
 
 ### Lawnera v0.2.20（2026-12）
 

@@ -550,7 +550,7 @@ body.disease-guide-open {
 
 .disease-guide-panel {
   position: relative;
-  width: min(40rem, 100%);
+  width: min(44rem, 100%);
   max-height: min(36rem, calc(100vh - 2rem));
   display: flex;
   flex-direction: column;
@@ -654,6 +654,41 @@ body.disease-guide-open {
   margin: 0.45rem 0 0;
   color: var(--us-muted);
   font-size: 0.78rem;
+}
+
+.disease-guide-table {
+  width: 100%;
+  margin: 0.15rem 0 0.2rem;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.disease-guide-table th,
+.disease-guide-table td {
+  padding: 0.32rem 0.4rem;
+  border: 1px solid var(--us-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.disease-guide-table th {
+  width: 34%;
+  background: #f4f1e8;
+  color: var(--us-fairway);
+  font-weight: 700;
+}
+
+.disease-guide-table thead th {
+  width: auto;
+}
+
+.disease-guide-list {
+  margin: 0.15rem 0 0;
+  padding-left: 1.15rem;
+}
+
+.disease-guide-list li + li {
+  margin-top: 0.22rem;
 }
 
 @media (min-width: 640px) {

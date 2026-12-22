@@ -146,6 +146,136 @@ const DISEASE_GUIDES = {
   },
 };
 
+const GUIDE_VIEW = {
+  dollar_spot: {
+    control: [
+      "Keep nitrogen adequate through the season.",
+      "Remove dew by mowing, or by dragging a hose or pole across the lawn.",
+      "Do not leave the grass wet for hours after it has been dry.",
+    ],
+    fungicides: [
+      ["DMI", "3"],
+      ["SDHI", "7"],
+      ["QoI", "11"],
+    ],
+    fungicideNote: "Rotate groups. Dollar spot loses sensitivity quickly, including to DMIs.",
+    formula: "Score = temperature part + humidity part",
+    rows: [
+      ["Window", "Five days ending on that morning"],
+      ["Temperature", "0 outside 59–86°F. Rises 0→50 from 59°F to 77°F. Falls 50→0 from 77°F to 86°F."],
+      ["Humidity", "0 at 60%. Rises evenly to 50 at 100%."],
+      ["Hot average", "If the five-day average is above 86°F, only humidity remains and is scaled down. Score is 0 at 104°F."],
+    ],
+  },
+  brown_patch: {
+    control: [
+      "Skip heavy nitrogen during hot weather.",
+      "Water early enough that the leaves are dry by evening.",
+      "Keep air moving and thatch under control.",
+    ],
+    fungicides: [
+      ["QoI", "11"],
+      ["SDHI, including flutolanil", "7"],
+      ["DMI", "3"],
+    ],
+    fungicideNote: "Change groups.",
+    formula: "Score = min(100, 2 × qualifying hours ÷ night hours × 100)",
+    rows: [
+      ["Window", "Night before that morning, 8:00 p.m. to 5:00 a.m. local time"],
+      ["An hour counts", "Temperature ≥ 68°F and humidity ≥ 90%"],
+      ["Full night", "10 hours. 5 qualifying hours = 100."],
+      ["Missing hours", "The share uses the hours present in the weather feed."],
+    ],
+  },
+  pythium: {
+    control: [
+      "Get water off the surface and out of the rootzone.",
+      "Do not irrigate in the evening.",
+      "Avoid a lush, wet canopy and excess nitrogen in hot weather.",
+    ],
+    fungicides: [
+      ["Phenylamides, such as mefenoxam", "4"],
+      ["Cyazofamid", "21"],
+      ["Some QoIs", "11"],
+      ["Phosphonates", "P07"],
+    ],
+    fungicideNote: "Phosphonates are used more on root infections. Change groups; phenylamide resistance occurs.",
+    formula: "Score = 100 × (1 − e^(−0.3 × days))",
+    rows: [
+      ["Window", "Seven days ending on that morning. Each day uses average temperature."],
+      ["A day counts", "Average temperature ≥ 77°F and humidity ≥ 85%"],
+      ["0 days", "0"],
+      ["1 day", "about 26"],
+      ["3 days", "about 59"],
+      ["7 days", "about 88"],
+    ],
+  },
+  anthracnose: {
+    control: [
+      "Keep a light, steady supply of nitrogen through summer.",
+      "Raise the mowing height.",
+      "Use lightweight rolling when you still need speed.",
+      "Limit wilt and extra mechanical wear.",
+    ],
+    fungicides: [
+      ["Chlorothalonil, where the label allows it", "M5"],
+      ["DMI", "3"],
+      ["QoI alone", "11"],
+    ],
+    fungicideNote: "QoI resistance is widespread on annual bluegrass, so a QoI alone is a weak plan.",
+    formula: "Score = temperature fit + heat streak + humidity",
+    rows: [
+      ["Window", "Up to ten days ending on that morning"],
+      ["Temperature fit", "Days from 59–86°F score 0–10, highest at 77°F. Average × 5, at most 50. Days above 86°F are left out."],
+      ["Heat streak", "Days above 77°F. First five days add 0. Day 6 adds 10, then +10 per day, at most 50."],
+      ["Humidity", "If the window average is above 70%, add up to 10 as humidity reaches 100%."],
+    ],
+  },
+  large_patch: {
+    control: [
+      "Improve drainage.",
+      "Ease off nitrogen in late summer and fall while the soil is cooling.",
+      "The useful fungicide window is fall, and sometimes spring, rather than midsummer.",
+    ],
+    fungicides: [
+      ["QoI, especially azoxystrobin", "11"],
+      ["SDHI, especially flutolanil", "7"],
+      ["Some DMIs", "3"],
+    ],
+    fungicideNote: "Change groups.",
+    formula: "Score = min(100, running total ÷ (min(days, 8) × 10) × 100)",
+    rows: [
+      ["Window", "Up to ten days ending on that morning"],
+      ["50–59°F", "Day points rise from 0 to 10"],
+      ["59–68°F", "Day points fall from 10 to 0"],
+      ["46–50°F and 68–77°F", "Add 0. Keep the running total."],
+      ["Below 46°F or above 77°F", "Clear the running total. Later days start over."],
+    ],
+  },
+  snow_mold: {
+    control: [
+      "Avoid a heavy nitrogen application in late fall.",
+      "Gray snow mold is treated before snow cover is expected to last.",
+      "Pink snow mold can also need treatment in cool, wet weather with bare ground.",
+    ],
+    fungicides: [
+      ["Iprodione", "2"],
+      ["Chlorothalonil", "M5"],
+      ["Fludioxonil", "12"],
+      ["Fluazinam", "29"],
+      ["DMI, such as propiconazole", "3"],
+    ],
+    fungicideNote: "Winter protection is usually a mixture. This score stays blank on snow-free mornings.",
+    formula: "Score = temperature part + humidity part",
+    rows: [
+      ["Window", "Five days ending on that morning"],
+      ["Temperature", "0 at or below 28°F and at or above 54°F. Peak 50 at 37°F."],
+      ["Humidity", "0 at 80%. Rises evenly to 50 at 100%."],
+      ["When a number is shown", "Cool-season turf in December, January, or February, and only with snow cover or forecast snow."],
+    ],
+  },
+};
+
 let guideOpener = null;
 
 function showError(message) {
@@ -446,8 +576,29 @@ async function loadForecast() {
   }
 }
 
+function guideTable(rows, headers) {
+  const head = headers
+    ? `<thead><tr>${headers.map((cell) => `<th>${escapeHtml(cell)}</th>`).join("")}</tr></thead>`
+    : "";
+  const body = rows
+    .map(
+      (row) =>
+        `<tr>${row
+          .map((cell, index) =>
+            index === 0 && !headers ? `<th>${escapeHtml(cell)}</th>` : `<td>${escapeHtml(cell)}</td>`,
+          )
+          .join("")}</tr>`,
+    )
+    .join("");
+  return `<table class="disease-guide-table">${head}<tbody>${body}</tbody></table>`;
+}
+
 function guideInfoHtml(id, guide) {
-  const conditions = [guide.grasses, guide.season, guide.conditions].filter(Boolean).join(" ");
+  const view = GUIDE_VIEW[id] || {};
+  const control = (view.control || [guide.control])
+    .map((item) => `<li>${escapeHtml(item)}</li>`)
+    .join("");
+  const fungicideRows = view.fungicides || [];
   return `<div class="disease-guide-layout">
     <div>
       <img class="disease-guide-photo" src="https://turf-disease-forecast.pages.dev/images/${escapeHtml(
@@ -456,27 +607,37 @@ function guideInfoHtml(id, guide) {
     </div>
     <div>
       <section class="disease-guide-section"><h3>Symptoms</h3><p>${escapeHtml(guide.symptom)}</p></section>
-      <section class="disease-guide-section"><h3>Control points</h3><p>${escapeHtml(guide.control)}</p></section>
-      <section class="disease-guide-section"><h3>Fungicide groups</h3><p>${escapeHtml(guide.fungicide)}</p></section>
-      <section class="disease-guide-section"><h3>Favorable conditions</h3><p>${escapeHtml(conditions)}</p></section>
+      <section class="disease-guide-section"><h3>Where and when</h3>${guideTable(
+        [
+          ["Grasses", guide.grasses],
+          ["Season", guide.season],
+          ["Favorable weather", guide.conditions],
+        ],
+      )}</section>
+      <section class="disease-guide-section"><h3>Control points</h3><ul class="disease-guide-list">${control}</ul></section>
+      <section class="disease-guide-section"><h3>Fungicide groups</h3>${
+        fungicideRows.length
+          ? guideTable(fungicideRows, ["Group", "FRAC"])
+          : `<p>${escapeHtml(guide.fungicide)}</p>`
+      }${view.fungicideNote ? `<p class="disease-guide-note">${escapeHtml(view.fungicideNote)}</p>` : ""}</section>
     </div>
   </div>
   <p class="disease-guide-note">Reference photo and field notes. The groups above are not a pesticide recommendation. Follow the product label and local rules.</p>`;
 }
 
-function guideLogicHtml(guide) {
-  const steps = guide.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("");
+function guideLogicHtml(guide, id) {
+  const view = GUIDE_VIEW[id] || {};
   const colors = RISK_BANDS.map((band) => {
     const high = band.max === 101 ? 100 : band.max - 1;
-    return `<li><i style="background:${band.color}"></i>${escapeHtml(band.name)} ${band.from}–${high}%</li>`;
-  }).join("");
+    return [`${band.name}`, `${band.from}–${high}%`];
+  });
   return `<p class="disease-guide-lead">${escapeHtml(guide.summary)}</p>
-    <p class="disease-guide-formula">${escapeHtml(guide.window)}</p>
+    <p class="disease-guide-formula">${escapeHtml(view.formula || guide.window)}</p>
     <h3>How the number is built</h3>
-    <ol class="disease-guide-steps">${steps}</ol>
+    ${guideTable(view.rows || [["Window", guide.window]])}
     ${guide.limit ? `<p class="disease-guide-note">${escapeHtml(guide.limit)}</p>` : ""}
     <h3>What the colors mean</h3>
-    <ul class="disease-guide-colors">${colors}</ul>
+    ${guideTable(colors, ["Level", "Score"])}
     <p class="disease-guide-note">The number is weather pressure from 0 to 100. It is not the chance of infection and not a pesticide threshold.</p>
     <p class="disease-guide-note">The calculation uses Celsius. The forecast displays Fahrenheit. Hours are local time at your location. Forecast hours come from the National Weather Service. Recent observations come from the nearest NWS station, and earlier missing days come from NASA POWER. These formulas were adapted from a Japanese turf forecast. They are not a validated US model.</p>`;
 }
@@ -490,7 +651,7 @@ function openGuide(id, kind, opener) {
   guideOpener = opener || null;
   titleEl.textContent =
     kind === "info" ? `${guide.name} — symptoms and control` : `${guide.name} — how this score is calculated`;
-  bodyEl.innerHTML = kind === "info" ? guideInfoHtml(id, guide) : guideLogicHtml(guide);
+  bodyEl.innerHTML = kind === "info" ? guideInfoHtml(id, guide) : guideLogicHtml(guide, id);
   modal.hidden = false;
   document.body.classList.add("disease-guide-open");
   modal.querySelector(".disease-guide-close")?.focus();

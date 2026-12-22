@@ -48,35 +48,35 @@ const MAP_LABELS = {
 };
 
 const GUIDE = {
+  vari: {
+    meaning:
+      "How lively the green looks compared with soil and dry color. Higher values usually mean stronger green turf. Lower values often mean more yellow, brown, or bare ground in the photo.",
+    hint: "If two photos look alike but only one VARI value drops, check that both shots were taken from the same height and angle.",
+    logic: "VARI = mean((G′ − R′) / (G′ + R′ − B′)), using only pixels where |G′ + R′ − B′| ≥ 0.02.",
+  },
+  exg: {
+    meaning:
+      "How strong the green looks. Higher values look greener. Lower or negative values look more yellow or soil-colored. Light and camera settings change this, so compare photos taken the same day.",
+    hint: "Use the 3D map to see which spots look stronger or more tired.",
+    logic: "ExG = mean(2G′ − R′ − B′), with R′, G′, and B′ scaled from 0 to 1.",
+  },
   gcp: {
     meaning:
       "How much of the photo looks like green turf. Higher numbers mean more of the frame is grass. Soil, lines, feet, or leaves pull the number down. Around 80% or higher usually means the photo is mostly turf. Bare soil or lines can drop it below 20%.",
     hint: "Photograph a thin spot and a healthy spot from the same distance and angle, then compare.",
     logic: "GCP (%) = (pixels classed as turf / all pixels) × 100. Turf is judged in HSV: H 35–90, S 40–255, V 40–255.",
   },
-  exg: {
-    meaning:
-      "How strong the green looks. Higher values look greener. Lower or negative values look more yellow or soil-colored. Light and camera settings change this, so compare photos taken the same day.",
-    hint: "Use the 3D pool as a map of which spots look stronger or more tired.",
-    logic: "ExG = mean(2G′ − R′ − B′), with R′, G′, and B′ scaled from 0 to 1.",
-  },
-  vari: {
-    meaning:
-      "A vigor-style reading. It tends to rise when green is strong and soil color is weak. Read it next to ExG so a bright green photo is not confused with a photo that simply has less soil in the background.",
-    hint: "If two photos look similar but only one VARI value drops, check whether the shots were framed the same way.",
-    logic: "VARI = mean((G′ − R′) / (G′ + R′ − B′)), using only pixels where |G′ + R′ − B′| ≥ 0.02.",
-  },
   colorUniformity: {
     meaning:
       "How even the color is. Values near 100 mean the green is consistent. Mottling, stripes, shade, or mixed soil pull the number down.",
-    hint: "Compare before and after care, or a show area against a worn area, to see whether the lawn looks more even.",
+    hint: "Compare a cared-for area with a worn area, or the lawn before and after care, to see whether the color looks more even.",
     logic: "Color Uniformity = clip(1 − σ_G / 88, 0, 1) × 100, using green-channel variation on turf pixels, or the whole photo if no turf pixels are found.",
   },
   textureQuality: {
     meaning:
-      "How smooth the surface looks. Higher values look smoother. Lower values show more grain, mowing texture, or roughness. Soft focus and different photo sizes change this, so keep the shooting method the same.",
-    hint: "Useful after mowing, or when comparing a high-traffic path with a quieter area.",
-    logic: "Texture Quality = clip(exp(−mean edge strength / 292), 0, 1) × 100.",
+      "How smooth the surface looks. Higher values look smoother. Lower values show more grain, mowing marks, or roughness. Soft focus and different photo sizes change this, so keep the shooting method the same.",
+    hint: "Useful after mowing, or when comparing a busy path with a quieter area.",
+    logic: "Surface smoothness = clip(exp(−mean edge strength / 292), 0, 1) × 100.",
   },
 };
 
@@ -110,7 +110,7 @@ async function initTurfPool(rootEl) {
   let cameraSlot = null;
   let cameraStream = null;
   let poolView = null;
-  let poolMetric = "gcp";
+  let poolMetric = "vari";
   let showPool = false;
 
   function activeOrder() {
@@ -135,7 +135,7 @@ async function initTurfPool(rootEl) {
       <h4>${METRIC_LABELS[id]}</h4>
       <p>${g.meaning}</p>
       <p><strong>Hint.</strong> ${g.hint}</p>
-      <p class="turfpool-guide-logic">${g.logic}</p>
+      <p class="turfpool-guide-logic"><strong>How it is calculated.</strong> ${g.logic}</p>
     </article>`;
   }).join("");
 
@@ -156,8 +156,8 @@ async function initTurfPool(rootEl) {
     if (poolNoteEl) {
       poolNoteEl.textContent =
         pointMode === 9
-          ? "The nine photos are spread across a lawn-shaped pool. Change the reading to see color and height shift. Drag to rotate."
-          : "The five photos are spread across a lawn-shaped pool. Change the reading to see color and height shift. Drag to rotate.";
+          ? "The nine photos are spread across the lawn. Change Show to see color and height move. Drag to turn the map. Scroll or pinch to zoom."
+          : "The five photos are spread across the lawn. Change Show to see color and height move. Drag to turn the map. Scroll or pinch to zoom.";
     }
     modeInputs.forEach((input) => {
       input.disabled = processing;
@@ -169,14 +169,14 @@ async function initTurfPool(rootEl) {
     poolBtn.disabled = !ready;
     updateModeCopy();
     if (!ready) {
-      statusEl.textContent = `Add a photo at all ${pointMode} spots to open the 3D pool.`;
+      statusEl.textContent = `Add a photo at all ${pointMode} spots to open the 3D map.`;
       return;
     }
     if (allSample()) {
-      statusEl.textContent = `Sample photos are in place for all ${pointMode} spots. You can try the 3D pool now, or replace them with photos from the lawn.`;
+      statusEl.textContent = `Sample photos are in place for all ${pointMode} spots. You can try the 3D map now, or replace them with photos from the lawn.`;
       return;
     }
-    statusEl.textContent = `All ${pointMode} spots are analyzed. Open the 3D pool to see the pattern across the lawn.`;
+    statusEl.textContent = `All ${pointMode} spots are ready. Open the 3D map to see the pattern across the lawn.`;
   }
 
   function metricsHtml(indices) {
@@ -453,16 +453,16 @@ async function initTurfPool(rootEl) {
     if (!payload) return;
     showPool = true;
     poolWrap.hidden = false;
-    poolBtn.textContent = "3D pool is open";
+    poolBtn.textContent = "3D map is open";
     if (!poolView) {
-      stageEl.textContent = "Loading the 3D pool…";
+      stageEl.textContent = "Loading the 3D map…";
       try {
         const { createPoolView } = await import("./pool3d.js");
         stageEl.textContent = "";
         poolView = createPoolView(stageEl, legendEl);
       } catch (error) {
         stageEl.textContent =
-          "The 3D pool could not start in this browser. The photo readings above are still available.";
+          "The 3D map could not start in this browser. The photo readings above are still available.";
         return;
       }
     }
@@ -473,7 +473,7 @@ async function initTurfPool(rootEl) {
   function closePool() {
     showPool = false;
     poolWrap.hidden = true;
-    poolBtn.textContent = "Open 3D pool";
+    poolBtn.textContent = "Open 3D map";
   }
 
   poolBtn.addEventListener("click", () => {
