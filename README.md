@@ -353,6 +353,10 @@ dashboard の `sprayForecast`（GREEN / YELLOW / RED）から、各日の日本�
 
 ## 変更履歴
 
+### Lawnera v0.2.24（2026-12）
+
+- `/portal/us/risk/` は、旧 URL の移行案内ではなく Turf Disease Forecast 本体を取り込む
+
 ### Lawnera v0.2.23（2026-12）
 
 - Turf Disease Forecast の公開 URL を `/portal/us/risk/` にする

@@ -41,6 +41,7 @@ export const onRequest: PagesFunction = async (context) => {
 
   const headers = new Headers(context.request.headers);
   headers.set("Host", target.host);
+  headers.set("X-Lawnera-Forecast-Proxy", "1");
   headers.delete("cf-connecting-ip");
 
   const upstream = await fetch(target.toString(), {
